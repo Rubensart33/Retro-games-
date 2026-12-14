@@ -30,5 +30,27 @@ $('cancel').onclick=()=>{ $('itemForm').reset();$('editId').value='';tab('invent
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),items:data},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='retro-game-market-backup.json';a.click();URL.revokeObjectURL(a.href)};
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());const arr=Array.isArray(v)?v:v.items;if(!Array.isArray(arr))throw Error();if(confirm('Sostituire l’inventario attuale con '+arr.length+' articoli?')){data=arr;save()}}catch{alert('File di backup non valido.')}e.target.value=''};
 render();
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+  const updateApp = async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
+      await registration.update();
+    } catch (error) {
+      console.warn("Aggiornamento app non disponibile:", error);
+    }
+  };
+  window.addEventListener("load", updateApp);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") updateApp();
+  });
+}
+</script>
 </body></html>
