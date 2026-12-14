@@ -9,7 +9,7 @@
   "theme_color":"#111827",
   "lang":"it",
   "icons":[
-    {"src":"./retro-market-icon.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"./retro-market-icon.png","sizes":"192x192","type":"image/png","purpose":"maskable"}
+    {"src":"./retro-market-icon.png?v=2","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./retro-market-icon.png?v=2","sizes":"192x192","type":"image/png","purpose":"maskable"}
   ]
 }
