@@ -106,7 +106,7 @@ $('coverFetch').onclick=async()=>{
    ps2.filter(x=>coverNorm(x.title.replace(/\\s*\\(copia\\s*\\d+\\)/i,''))===q).forEach(x=>{x.cover=url;x.coverRegion=pick[0]||'Non specificata';x.coverSource='LaunchBox'});found++;
   }
   save();results.innerHTML='<p class="note">Copertine associate: <b>'+found+'</b> titoli unici. Senza corrispondenza: <b>'+missingTitles.length+'</b>.</p>'+(missingTitles.length?'<details><summary>Mostra titoli senza copertina</summary><ul>'+missingTitles.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></details>':'');
-  progress.textContent='Operazione completata. Le copertine trovate sono state salvate nelle schede del catalogo.';
+  localStorage.setItem('rgm_cover_scan_v1','1');progress.textContent='Operazione completata. Le copertine trovate sono state salvate nelle schede del catalogo.';
  }catch(error){progress.textContent='Ricerca interrotta: '+error.message+'. Riprova quando la connessione è disponibile.'}
  finally{btn.disabled=false}
 };
