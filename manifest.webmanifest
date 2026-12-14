@@ -1,15 +1,25 @@
 {
-  "name":"Retro Game Market",
-  "short_name":"Retro Market",
-  "description":"Gestione inventario, acquisti, vendite e margini di videogiochi retrò.",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "background_color":"#0b1020",
-  "theme_color":"#111827",
-  "lang":"it",
-  "icons":[
-    {"src":"./retro-market-icon.png?v=2","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"./retro-market-icon.png?v=2","sizes":"192x192","type":"image/png","purpose":"maskable"}
+  "name": "Retro Game Bit",
+  "short_name": "Game Bit",
+  "description": "Gestione inventario, acquisti, vendite e margini di videogiochi retrò.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "./retro-market-icon.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./retro-market-icon.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
