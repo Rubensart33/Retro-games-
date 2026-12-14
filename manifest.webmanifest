@@ -1,6 +1,6 @@
 {
-  "name": "Retro Game Bit",
-  "short_name": "Game Bit",
+  "name": "Retro Game Market",
+  "short_name": "Retro Market",
   "description": "Gestione inventario, acquisti, vendite e margini di videogiochi retrò.",
   "start_url": "./",
   "scope": "./",
