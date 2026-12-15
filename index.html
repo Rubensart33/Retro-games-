@@ -1069,6 +1069,19 @@ $('coverClear').onclick=()=>{if(!confirm('Rimuovere le copertine associate a tut
 render();
 renderPrices();
 initCatalog();
+const scannerAddedId=new URLSearchParams(location.search).get('scannerAdded');
+if(scannerAddedId){
+ setTimeout(()=>{
+  const added=data.find(g=>g.id===scannerAddedId);
+  if(added){
+   tab('catalog');renderCatalog();window.openGame(scannerAddedId);
+   showAppToast('Gioco aggiunto al catalogo',added.title+' · Scheda prodotto creata.');
+  }else{
+   showAppToast('Gioco salvato','Ricarica il catalogo per visualizzare la nuova scheda.');
+  }
+  history.replaceState({},'',location.pathname+'#catalog');
+ },900);
+}
 </script>
 <script>
 if ("serviceWorker" in navigator) {
