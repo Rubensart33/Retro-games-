@@ -211,6 +211,10 @@ table td{border-color:rgba(132,190,151,.1)}
 @media(max-width:520px){.brand-header{padding:18px 16px 12px}.brand-wordmark{font-size:clamp(21px,6vw,29px)}.stats{gap:8px;padding:11px;border-radius:20px}.stat{padding:11px 10px}.stat small{font-size:9px}.stat strong{font-size:21px}.panel{padding:13px;border-radius:19px}.catalog-grid{gap:9px}.game-card img{height:166px}.tabs{top:3px}}
 /* ===== END EMERALD COLLECTOR UI ===== */
 
+
+/* FIX NAV OVERLAY: tabs stay in document flow; product detail always covers them */
+.tabs{position:static!important;top:auto!important;z-index:auto!important}
+.game-modal{z-index:9999!important}
 </style></head>
 <body><div id="appToast" role="status" aria-live="polite"></div><header class="brand-header"><div class="brand-logo" aria-label="Retro Game Market"><span class="brand-pad" aria-hidden="true">🎮</span><span class="brand-wordmark">RETRO GAME MARKET</span></div><p>Inventario, acquisti, vendite e margini in un unico posto.</p></header>
 <main class="wrap"><section class="stats">
