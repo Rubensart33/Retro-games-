@@ -638,12 +638,8 @@ initCatalog();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
+  // Non forzare un reload quando cambia il controller: potrebbe interrompere
+  // il caricamento e mostrare temporaneamente un archivio non ancora persistito.
   const updateApp = async () => {
     try {
       const registration = await navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" });
