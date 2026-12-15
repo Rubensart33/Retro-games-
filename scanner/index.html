@@ -81,12 +81,12 @@ $('save').onclick=async()=>{
   condition:$('condition').value,cost:0,ask:marketPricing?.askSuggested||0,
   floor:marketPricing?.soldP25||0,market:marketPricing?'Valutazione automatica eBay.it':'Non verificato',
   status:'Disponibile',qty:1,marketPotential:marketPricing?.marketValue||0,
-  priceCIB:marketPricing?.marketValue||0,priceSource:marketPricing?.source||'Nessuna quotazione verificata',
+  priceCIB:($('condition').value==='Completo'?marketPricing?.marketValue||0:0),priceCase:($('condition').value==='Senza manuale'?marketPricing?.marketValue||0:0),priceLoose:($('condition').value==='Solo disco'?marketPricing?.marketValue||0:0),soldMedian:marketPricing?.soldMedian||0,soldP25:marketPricing?.soldP25||0,soldP75:marketPricing?.soldP75||0,soldCount:marketPricing?.soldCount||0,activeMedian:marketPricing?.activeMedian||0,activeCount:marketPricing?.activeCount||0,priceSource:marketPricing?.source||'Nessuna quotazione verificata',
   priceCheckedAt:marketPricing?.checkedAt||'',priceConfidence:marketPricing?.confidence||'Non disponibile',
   description,year:'',developer:'',publisher:'',releaseDate:'',
   notes:'Inserito tramite AI Game Scanner. '+description+' '+(marketPricing?'Valutazione automatica da vendite concluse eBay.it; controllare completezza e condizioni.':'Prezzo non verificato: non è stata trovata una quotazione attendibile.'),
   cover,coverSource:cover?'Foto acquisita con AI Game Scanner':'Copertina da recuperare',
-  scannerConfidence:Number(recognized?.confidence)||0,productCode:recognized?.product_code||'',edition:recognized?.edition||'',region:recognized?.region||'',language:recognized?.language||''
+  scannerImported:true,scannerCheckedAt:new Date().toISOString(),scannerConfidence:Number(recognized?.confidence)||0,productCode:recognized?.product_code||'',edition:recognized?.edition||'',region:recognized?.region||'',language:recognized?.language||''
  };
  try{
   list.push(item);const serialized=JSON.stringify(list);localStorage.setItem(KEY,serialized);
