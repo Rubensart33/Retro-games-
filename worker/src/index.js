@@ -97,6 +97,46 @@ export default {
             return json({ok:true,info:{canonical_title:String(info.canonical_title||title),description_it:String(info.description_it||""),genre:String(info.genre||""),category:String(info.category||"Altro"),year:String(info.year||""),developer:String(info.developer||""),publisher:String(info.publisher||""),player_mode:String(info.player_mode||""),setting:String(info.setting||""),gameplay:String(info.gameplay||""),confidence:Math.max(0,Math.min(1,Number(info.confidence)||0)),research_note:String(info.research_note||"")},sources,model,grounded:Boolean(meta.groundingChunks?.length),searchedAt:new Date().toISOString()});
           }catch{lastError="La ricerca web ha restituito dati non leggibili.";continue;}
         }
+        // Fallback indipendente da Gemini: ricerca Wikipedia + classificazione Workers AI.
+        if(env.AI){
+          try{
+            const query=title+" video game "+(platform||"");
+            const searchWiki=async(lang)=>{
+              const url=new URL("https://"+lang+".wikipedia.org/w/api.php");
+              url.search=new URLSearchParams({action:"query",list:"search",srsearch:query,srlimit:"5",format:"json",utf8:"1"}).toString();
+              const res=await fetch(url,{headers:{"user-agent":"RetroGameMarket/1.0 (game catalog research)"}});
+              if(!res.ok)throw new Error("Wikipedia search HTTP "+res.status);
+              const data=await res.json();
+              const hits=data?.query?.search||[];
+              if(!hits.length)return null;
+              const pageTitle=hits[0].title;
+              const pageUrl=new URL("https://"+lang+".wikipedia.org/w/api.php");
+              pageUrl.search=new URLSearchParams({action:"query",prop:"extracts|info",titles:pageTitle,explaintext:"1",exchars:"6500",inprop:"url",format:"json"}).toString();
+              const pr=await fetch(pageUrl,{headers:{"user-agent":"RetroGameMarket/1.0 (game catalog research)"}});
+              if(!pr.ok)throw new Error("Wikipedia page HTTP "+pr.status);
+              const pd=await pr.json();
+              const page=Object.values(pd?.query?.pages||{})[0];
+              return page?.extract?{title:page.title,extract:page.extract,url:page.fullurl||"https://"+lang+".wikipedia.org/wiki/"+encodeURIComponent(page.title.replace(/ /g,"_")),lang}:null;
+            };
+            const source=await searchWiki("it")||await searchWiki("en");
+            if(source?.extract){
+              const ai=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[
+                {role:"system",content:"Sei un catalogatore esperto di videogiochi. Usa esclusivamente i fatti nel testo fonte. Non inventare dati mancanti. Rispondi solo JSON valido con description_it, genre, category, year, developer, publisher, player_mode, setting, gameplay, confidence, research_note. category deve essere una tra: Sparatutto, Azione, Avventura, Azione e avventura, Arcade, Corse, Sportivo, Picchiaduro, RPG, Strategia e tattica, Simulazione, Puzzle, Platform, Horror, Musica e ritmo, Altro. description_it: sintesi originale italiana di 2-4 frasi. Se la fonte non supporta un campo usa stringa vuota. confidence da 0 a 1."},
+                {role:"user",content:"Gioco: "+title+". Piattaforma: "+platform+". Regione: "+region+". Fonte ("+source.lang+"): "+source.title+"\n"+source.extract.slice(0,6000)}
+              ],max_tokens:1100,temperature:0.1});
+              const raw=String(ai?.response||ai?.result||"").trim();
+              const cleaned=raw.replace(/^\s*```(?:json)?/i,"").replace(/```\s*$/,"").trim();
+              const start=cleaned.indexOf("{"),end=cleaned.lastIndexOf("}");
+              if(start>=0&&end>start){
+                const info=JSON.parse(cleaned.slice(start,end+1));
+                return json({ok:true,info:{canonical_title:source.title,description_it:String(info.description_it||""),genre:String(info.genre||""),category:String(info.category||"Altro"),year:String(info.year||""),developer:String(info.developer||""),publisher:String(info.publisher||""),player_mode:String(info.player_mode||""),setting:String(info.setting||""),gameplay:String(info.gameplay||""),confidence:Math.max(0,Math.min(1,Number(info.confidence)||0)),research_note:"Ricerca di ripiego basata sulla voce Wikipedia: "+source.title+". "+String(info.research_note||"Verifica i dati prima della pubblicazione.")},sources:[{title:"Wikipedia ("+source.lang+"): "+source.title,url:source.url}],model:"Cloudflare Workers AI · Wikipedia fallback",grounded:true,searchedAt:new Date().toISOString()});
+              }
+              lastError="La fonte è stata trovata, ma la classificazione AI non ha restituito dati strutturati.";
+            }else{
+              lastError="Nessuna voce Wikipedia sufficientemente corrispondente; dati editoriali lasciati da verificare.";
+            }
+          }catch(fallbackError){lastError+=" · Ricerca di ripiego non riuscita: "+(fallbackError?.message||"errore");}
+        }
         return json({ok:false,error:lastError||"Ricerca web non disponibile."},502);
       }catch(error){return json({ok:false,error:"Errore durante la ricerca web: "+(error?.message||"connessione non disponibile")},502);}
     }
