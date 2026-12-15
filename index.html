@@ -170,12 +170,134 @@ const GAME_DESCRIPTIONS={
   "Theme Park World": "Simulazione gestionale di un parco divertimenti. Progetti e costruisci attrazioni, gestisci personale, prezzi e servizi, controlli la soddisfazione dei visitatori e cerchi di mantenere il parco divertente e redditizio.",
   "This Is Football 2004": "Simulazione calcistica. Scegli squadre e competizioni, gestisci formazione e tattiche e giochi partite controllando passaggi, tiri, contrasti e movimenti, con modalità per giocare da soli o in compagnia."
 };
+const GAME_METADATA={
+  "RC Revenge Pro": {
+    "year": "2000",
+    "releaseDate": "2000-12",
+    "developer": "Acclaim Studios Cheltenham",
+    "publisher": "Acclaim Entertainment",
+    "genres": [
+      "Corse",
+      "Arcade"
+    ],
+    "players": "1–2",
+    "esrb": "PEGI non verificato",
+    "metadataSource": "https://www.mobygames.com/game/9732/rc-revenge-pro/"
+  },
+  "Conflict: Desert Storm II": {
+    "year": "2003",
+    "releaseDate": "2003-09-19",
+    "developer": "Pivotal Games",
+    "publisher": "SCi (Europa)",
+    "genres": [
+      "Azione",
+      "Sparatutto tattico"
+    ],
+    "players": "1–2",
+    "esrb": "PEGI 16+",
+    "metadataSource": "https://gamefaqs.gamespot.com/ps2/914884-conflict-desert-storm-ii-back-to-baghdad/data"
+  },
+  "Ghost Recon: Jungle Storm": {
+    "year": "2004",
+    "releaseDate": "2004-03-12",
+    "developer": "Red Storm Entertainment",
+    "publisher": "Ubisoft",
+    "genres": [
+      "Azione",
+      "Sparatutto tattico"
+    ],
+    "players": "1–2 locale; online fino a 8",
+    "esrb": "PEGI 16+",
+    "metadataSource": "https://gamefaqs.gamespot.com/ps2/918798-tom-clancys-ghost-recon-jungle-storm/data"
+  },
+  "Naruto: Ultimate Ninja": {
+    "year": "2006",
+    "releaseDate": "2007-02-09",
+    "developer": "CyberConnect2",
+    "publisher": "Namco Bandai Games",
+    "genres": [
+      "Azione",
+      "Picchiaduro"
+    ],
+    "players": "1–2",
+    "esrb": "PEGI 12+",
+    "metadataSource": "https://gamefaqs.gamespot.com/ps2/918651-naruto-ultimate-ninja/data"
+  },
+  "Brothers in Arms: Earned in Blood": {
+    "year": "2005",
+    "releaseDate": "2005-10-28",
+    "developer": "Gearbox Software",
+    "publisher": "Ubisoft",
+    "genres": [
+      "Azione",
+      "Sparatutto tattico"
+    ],
+    "players": "1–2 locale; online fino a 4 (versione supportata)",
+    "esrb": "PEGI 16+",
+    "metadataSource": "https://gamefaqs.gamespot.com/ps2/926942-brothers-in-arms-earned-in-blood/data"
+  },
+  "Gunbird: Special Edition": {
+    "year": "2005",
+    "releaseDate": "2005-03-25",
+    "developer": "Psikyo / X-Naut",
+    "publisher": "Xplosiv (Empire Interactive)",
+    "genres": [
+      "Sparatutto",
+      "Raccolta arcade"
+    ],
+    "players": "1–2",
+    "esrb": "PEGI 7",
+    "metadataSource": "https://psxdatacenter.com/psx2/games2/SLES-53021.html"
+  },
+  "X-Treme Quads": {
+    "year": "2005",
+    "releaseDate": "2005-04-08",
+    "developer": "Mere Mortals",
+    "publisher": "Phoenix Games",
+    "genres": [
+      "Corse",
+      "Simulazione"
+    ],
+    "players": "1",
+    "esrb": "PEGI 3+",
+    "metadataSource": "https://gamefaqs.gamespot.com/ps2/958166-x-treme-quads/data"
+  },
+  "True Crime: Streets of LA": {
+    "year": "2003",
+    "releaseDate": "2003-11-07",
+    "developer": "Luxoflux",
+    "publisher": "Activision",
+    "genres": [
+      "Azione",
+      "Avventura",
+      "Open world"
+    ],
+    "players": "1",
+    "esrb": "PEGI 16+",
+    "metadataSource": "https://gamefaqs.gamespot.com/ps2/561383-true-crime-streets-of-la/data"
+  },
+  "Army Men: RTS": {
+    "year": "2002",
+    "releaseDate": "2002-05-24",
+    "developer": "Pandemic Studios",
+    "publisher": "3DO",
+    "genres": [
+      "Strategia",
+      "Strategia in tempo reale"
+    ],
+    "players": "1",
+    "esrb": "Classificazione europea non indicata",
+    "metadataSource": "https://gamefaqs.gamespot.com/ps2/545010-army-men-rts/data"
+  }
+};
 function applyLocalGameDescriptions(games){
  for(const g of games){
   if(g.platform!=='PlayStation 2')continue;
-  const title=String(g.title||'').replace(/\\s*\\(copia\\s*\\d+\\)$/i,'');
+  const title=String(g.title||'').replace(/\s*\(copia\s*\d+\)$/i,'');
   const description=GAME_DESCRIPTIONS[title];
   if(description)g.description=description;
+  const info=GAME_METADATA[title];
+  if(info){for(const [key,value] of Object.entries(info)){if(value!==undefined&&value!==null&&value!=='')g[key]=value;}}
  }
 }
 function applyMetadata(g,meta){if(!meta)return;g.description=g.description||meta.overview||'';g.year=g.year||(meta.date?String(meta.date).slice(0,4):'');g.releaseDate=g.releaseDate||meta.date||'';g.developer=g.developer||meta.developer||'';g.publisher=g.publisher||meta.publisher||'';g.genres=g.genres&&g.genres.length?g.genres:(Array.isArray(meta.genres)?meta.genres:[]);g.players=g.players||meta.players||'';g.esrb=g.esrb||meta.esrb||'';g.lbRating=g.lbRating||meta.rating||'';g.lbVotes=g.lbVotes||meta.votes||''}
