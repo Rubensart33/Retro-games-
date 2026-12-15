@@ -57,6 +57,37 @@ export default {
     try { body = await request.json(); }
     catch { return json({ error: "Richiesta non valida." }, 400); }
 
+    if (new URL(request.url).pathname.endsWith("/game-cover")) {
+      const title=String(body?.title||"").trim();
+      const platform=String(body?.platform||"").trim();
+      if(title.length<2)return json({ok:false,found:false,error:"Titolo non sufficiente."},400);
+      const normalize=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+      const base=title.replace(/\\s*\\((?:special|limited|collector'?s|deluxe).*?\\)/ig,"").trim();
+      const queries=[base+" "+platform,base];
+      for(const lang of ["en","it"]){
+        for(const query of queries){
+          try{
+            const searchUrl=new URL("https://"+lang+".wikipedia.org/w/api.php");
+            searchUrl.search=new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrlimit:"6",prop:"pageimages|info",piprop:"thumbnail|original",pithumbsize:"900",inprop:"url",format:"json",utf8:"1"}).toString();
+            const response=await fetch(searchUrl,{headers:{"user-agent":"RetroGameMarket/1.0 (cover lookup)"}});
+            if(!response.ok)continue;
+            const payload=await response.json();
+            const pages=Object.values(payload?.query?.pages||{});
+            const wanted=normalize(base).split(" ").filter(x=>x.length>1);
+            const ranked=pages.map(page=>{
+              const candidate=normalize(page.title);
+              const overlap=wanted.filter(word=>candidate.split(" ").includes(word)).length/Math.max(1,wanted.length);
+              return {page,score:overlap};
+            }).filter(x=>x.score>=0.8&&x.page.thumbnail?.source).sort((a,b)=>b.score-a.score);
+            if(!ranked.length)continue;
+            const picked=ranked[0].page;
+            return json({ok:true,found:true,title:picked.title,imageUrl:picked.thumbnail.source,sourceUrl:picked.fullurl||"https://"+lang+".wikipedia.org/wiki/"+encodeURIComponent(picked.title.replace(/ /g,"_")),source:"Wikipedia page image",language:lang,checkedAt:new Date().toISOString()});
+          }catch{}
+        }
+      }
+      return json({ok:true,found:false,message:"Nessuna copertina online con corrispondenza sufficientemente affidabile. La foto originale resta salvata."});
+    }
+
     if (new URL(request.url).pathname.endsWith("/game-info")) {
       const title=String(body?.title||"").trim();
       const platform=String(body?.platform||"").trim();
