@@ -49,7 +49,7 @@ header .brand-wordmark{filter:drop-shadow(2px 2px 0 #07152f) drop-shadow(0 0 7px
 <main class="wrap"><section class="stats">
 <div class="stat"><small>Articoli in inventario</small><strong id="sCount">0</strong></div><div class="stat"><small>Capitale investito</small><strong id="sCost">€0,00</strong></div><div class="stat"><small>Valore richiesto</small><strong id="sAsk">€0,00</strong></div><div class="stat"><small>Margine potenziale</small><strong id="sMargin">€0,00</strong></div></section>
 <nav class="tabs"><button class="active" data-tab="inventory">Inventario</button><button data-tab="catalog">🎮 Catalogo</button><button data-tab="prices">💶 Prezziario</button><button data-tab="add">＋ Aggiungi articolo</button><button data-tab="sales">Vendite</button><button data-tab="backup">Backup</button><button data-tab="admin">Amministrazione</button></nav>
-<section id="catalog" class="panel hidden"><div class="row"><h2>Catalogo giochi</h2><span class="tag" id="catalogCount">98 articoli</span></div><p class="note">Copertine e schede informative da LaunchBox Games Database. I dati modificati da te restano salvati in questo dispositivo.</p><div class="catalog-toolbar"><input id="catalogSearch" placeholder="Cerca un gioco…"><select id="catalogGenre"><option value="">Tutti i generi</option></select><select id="catalogPlatform"><option value="">Tutte le piattaforme</option><option>PlayStation 2</option><option>PlayStation</option><option>PlayStation 3</option><option>PSP</option><option>GameCube</option><option>Xbox</option><option>PC</option><option>Altro</option></select></div><div id="catalogCategories" class="catalog-categories"></div><div class="catalog-grid" id="catalogGrid"></div><p class="note" id="catalogStatus">Preparazione copertine…</p></section><div class="game-modal" id="gameModal"><div class="game-detail" id="gameDetail"></div></div><section id="prices" class="panel hidden"><h2>Prezziario di riferimento</h2><p class="note">Quattro valori separati: solo disco, custodia senza manuale, completo con manuale (CIB) e sigillato. Le stime per grado del disco sono coefficienti indicativi; registra la fonte e la data per distinguere i prezzi verificati dalle ipotesi.</p><input id="priceSearch" placeholder="Cerca nel prezziario…"><div class="tablewrap"><table><thead><tr><th>Gioco</th><th>Genere</th><th>Solo disco</th><th>Con custodia</th><th>Completo</th><th>Sigillato</th><th>Verifica</th></tr></thead><tbody id="priceRows"></tbody></table></div></section><section id="inventory" class="panel"><div class="row"><h2>Magazzino</h2><input id="search" placeholder="Cerca titolo, piattaforma…" style="max-width:280px"></div><div class="tablewrap"><table><thead><tr><th>Titolo</th><th>Piattaforma</th><th>Stato</th><th>Acquisto</th><th>Prezzo annuncio</th><th>Margine</th><th></th></tr></thead><tbody id="items"></tbody></table></div><div id="empty" class="empty">Nessun articolo ancora. Aggiungi il tuo primo gioco.</div></section>
+<section id="catalog" class="panel hidden"><div class="row"><h2>Catalogo giochi</h2><span class="tag" id="catalogCount">98 articoli</span></div><p class="note">Copertine e schede informative da LaunchBox Games Database. I dati modificati da te restano salvati in questo dispositivo.</p><div class="catalog-toolbar"><input id="catalogSearch" placeholder="Cerca un gioco…"><select id="catalogGenre"><option value="">Tutti i generi</option></select><select id="catalogPlatform"><option value="">Tutte le piattaforme</option><option>PlayStation 2</option><option>PlayStation</option><option>PlayStation 3</option><option>PSP</option><option>GameCube</option><option>Xbox</option><option>PC</option><option>Altro</option></select></div><div id="catalogCategories" class="catalog-categories"></div><div class="catalog-grid" id="catalogGrid"></div><p class="note" id="catalogStatus">Preparazione copertine…</p></section><div class="game-modal" id="gameModal"><div class="game-detail" id="gameDetail"></div></div><section id="prices" class="panel hidden"><h2>Prezziario di riferimento</h2><p class="note">Quattro valori separati: solo disco, custodia senza manuale, completo con manuale (CIB) e sigillato. Prezzi PAL in euro quando identificabili. Le vendite concluse hanno priorità; le quotazioni dei negozi sono un confronto al dettaglio, non il prezzo effettivo di vendita. Le medie Full Set sono indicative e hanno affidabilità bassa. GameStop non pubblica un listino PS2 usato verificabile titolo per titolo: non vengono attribuiti prezzi non documentati. I campi senza dati sufficienti restano vuoti.</p><p class="note">Aggiornamento prezzi: 15/12/2026. Prezzo annuncio ricalcolato al +5% rispetto al riferimento; prezzo minimo all’85%. I valori per solo disco, custodia e sigillato vengono compilati solo quando esiste un riferimento per quella condizione.</p><input id="priceSearch" placeholder="Cerca nel prezziario…"><div class="tablewrap"><table><thead><tr><th>Gioco</th><th>Genere</th><th>Solo disco</th><th>Con custodia</th><th>Completo</th><th>Sigillato</th><th>Verifica</th></tr></thead><tbody id="priceRows"></tbody></table></div></section><section id="inventory" class="panel"><div class="row"><h2>Magazzino</h2><input id="search" placeholder="Cerca titolo, piattaforma…" style="max-width:280px"></div><div class="tablewrap"><table><thead><tr><th>Titolo</th><th>Piattaforma</th><th>Stato</th><th>Acquisto</th><th>Prezzo annuncio</th><th>Margine</th><th></th></tr></thead><tbody id="items"></tbody></table></div><div id="empty" class="empty">Nessun articolo ancora. Aggiungi il tuo primo gioco.</div></section>
 <section id="add" class="panel hidden"><h2 id="formTitle">Aggiungi articolo</h2><form id="itemForm"><input type="hidden" id="editId"><div class="gridform"><div><label>Titolo *</label><input id="title" required placeholder="es. GTA Vice City"></div><div><label>Piattaforma</label><select id="platform"><option>PlayStation 2</option><option>PlayStation</option><option>PlayStation 3</option><option>PSP</option><option>GameCube</option><option>Xbox</option><option>PC</option><option>Altro</option></select></div><div><label>Condizione</label><select id="condition"><option>Completo</option><option>Senza manuale</option><option>Solo disco</option><option>Da testare</option><option>Difettoso</option></select></div><div><label>Costo acquisto (€)</label><input id="cost" type="number" min="0" step=".01" value="0"></div><div><label>Prezzo annuncio (€)</label><input id="ask" type="number" min="0" step=".01" value="0"></div><div><label>Prezzo minimo (€)</label><input id="floor" type="number" min="0" step=".01" value="0"></div><div><label>Marketplace</label><select id="market"><option>Subito</option><option>Vinted</option><option>eBay</option><option>Più marketplace</option><option>Non pubblicato</option></select></div><div><label>Stato</label><select id="status"><option>Disponibile</option><option>In vendita</option><option>Venduto</option><option>Da testare</option><option>Riservato</option></select></div><div><label>Quantità</label><input id="qty" type="number" min="1" step="1" value="1"></div><div class="full"><label>Note / difetti / accessori</label><textarea id="notes" rows="2" placeholder="Manuale, graffi, test effettuati…"></textarea></div></div><div class="row"><button class="btn primary" type="submit">Salva articolo</button><button class="btn" type="button" id="cancel">Annulla</button></div></form></section>
 <section id="sales" class="panel hidden"><h2>Riepilogo vendite</h2><div class="stats"><div class="stat"><small>Articoli venduti</small><strong id="soldCount">0</strong></div><div class="stat"><small>Incasso registrato</small><strong id="revenue">€0,00</strong></div><div class="stat"><small>Profitto realizzato</small><strong id="profit">€0,00</strong></div><div class="stat"><small>Valore costo venduto</small><strong id="soldCost">€0,00</strong></div></div><p class="note">Per registrare una vendita, modifica l'articolo e imposta lo stato su “Venduto”. Inserisci il prezzo effettivo nelle note per ora; il calcolo usa il prezzo annuncio come incasso indicativo.</p></section>
 <section id="admin" class="panel hidden"><h2>Amministrazione inventario</h2><p class="note">Recupera le copertine PS2 dal database LaunchBox. Vengono associate solo quando il titolo corrisponde; priorità alle edizioni europee. Le immagini restano ospitate da LaunchBox.</p><div class="row"><button class="btn primary" id="coverFetch">Cerca e associa copertine</button><button class="btn" id="coverClear">Rimuovi copertine</button></div><p id="coverProgress" class="note">Pronto: premi “Cerca e associa copertine”. Serve una connessione internet.</p><div id="coverResults"></div></section><section id="backup" class="panel hidden"><h2>Backup e ripristino</h2><p class="note">I dati restano nel browser di questo dispositivo. Esporta regolarmente un backup per non perderli se cancelli i dati del browser o cambi telefono.</p><div class="row"><button class="btn primary" id="export">Esporta backup JSON</button><label class="btn fit" for="importFile">Importa backup</label><input id="importFile" type="file" accept="application/json" class="hidden"></div><p class="note">Suggerimento: salva il file JSON in File/iCloud Drive. Le foto non sono ancora incluse nel backup.</p></section>
@@ -507,6 +507,64 @@ const VERIFIED_GAME_METADATA={
   }
 
 };
+
+const VERIFIED_GAME_PRICES={
+ "Lara Croft: The Angel of Darkness":{loose:3.77,cib:4.10,source:"Gamevaro · PAL · quotazioni eBay/PriceCharting; 95 riferimenti loose e 19 CIB · https://gamevaro.com/games/ps2/ps2-lara-croft-tomb-raider-the-angel-of-darkness",confidence:"Media"},
+ "Il Padrino":{loose:7.53,case:11.87,cib:10.85,sealed:45.83,source:"Gamevaro · The Godfather PAL · valori per condizione da vendite monitorate · https://gamevaro.com/games/ps2/ps2-the-godfather",confidence:"Media"},
+ "Freedom Fighters":{loose:4.44,cib:4.46,source:"Gamevaro · PAL · vendite monitorate; confronto PriceCharting PAL · https://gamevaro.com/games/ps2/ps2-freedom-fighters",confidence:"Media"},
+ "Godzilla: Save the Earth":{loose:15.03,case:11.33,cib:15.66,sealed:114.32,source:"Gamevaro · PAL · vendite concluse/PriceCharting; escluso il valore NTSC-U, molto più alto · https://gamevaro.com/games/ps2/ps2-godzilla-save-the-earth",confidence:"Media"},
+ "Duel Masters":{loose:4.50,case:7.50,cib:8.50,source:"PriceCharting · PAL · confronto storico vendite concluse; valore arrotondato in euro · https://www.pricecharting.com/game/pal-playstation-2/duel-masters",confidence:"Bassa"},
+ "This Is Football 2004":{loose:2,case:3,cib:4.5,sealed:10,source:"PriceCharting · PAL · vendite concluse; corretto il precedente valore anomalo da annunci · https://www.pricecharting.com/game/pal-playstation-2/this-is-football-2004",confidence:"Media"},
+ "Pro Evolution Soccer 2013":{cib:15,source:"GameCollecting · PAL · vendite recenti e fascia di mercato; stima prudenziale rispetto agli annunci · https://gamecollecting.app/games/playstation-2/pro-evolution-soccer-2013/eu",confidence:"Media"},
+ "Hitman: Contracts":{loose:4.59,case:4.23,cib:5.22,sealed:44.65,source:"Gamevaro · PAL · valori basati su vendite concluse · https://gamevaro.com/games/ps2/ps2-hitman-contracts",confidence:"Media"},
+ "The Sims 2":{loose:5.08,case:7.14,cib:5.88,sealed:29.73,source:"Gamevaro · PAL · valori per condizione da PriceCharting e vendite monitorate · https://gamevaro.com/games/ps2/ps2-the-sims-2",confidence:"Media"},
+ "The Simpsons Game":{loose:5.47,case:12.37,cib:11.25,sealed:18.57,source:"Gamevaro · PAL · prezzi separati dalla versione NTSC-U · https://gamevaro.com/games/ps2/ps2-the-simpsons-game",confidence:"Media"},
+ "Il Signore degli Anelli: La Compagnia dell’Anello":{loose:7.24,case:12.08,cib:10.01,sealed:44.21,source:"Gamevaro · PAL · valori basati su vendite concluse · https://gamevaro.com/games/ps2/ps2-lord-of-the-rings-fellowship-of-the-ring",confidence:"Media"},
+ "Il Signore degli Anelli: Le Due Torri":{loose:12.76,case:12.28,cib:14.09,source:"Gamevaro · PAL · CIB basato su campione limitato; stima da trattare con cautela · https://gamevaro.com/games/ps2/ps2-lord-of-the-rings-two-towers",confidence:"Bassa"},
+ "Black":{loose:6.35,cib:15.57,sealed:77.05,source:"Gamevaro · PAL CIB e vendite monitorate; Retro Index PAL per loose · https://gamevaro.com/games/ps2/ps2-black",confidence:"Media"},
+ "Tom Clancy's Splinter Cell: Double Agent":{loose:6,cib:10,sealed:22,source:"Retro Index PAL España e PriceCharting PAL · fonti discordanti; valore medio prudenziale · https://retroindex.es/ps2/tom-clancy-s-splinter-cell-double-agent",confidence:"Bassa"},
+ "Crash Twinsanity":{cib:14.5,source:"Media prudenziale tra GamePriceFeed (campione ridotto) e Full Set PS2 PAL · https://gamepricefeed.com/it/game/ps2/crash-twinsanity",confidence:"Bassa"}
+};
+function applyVerifiedGamePrices(games){
+ const revision="2026-12-15-market-v1";
+ const roundHalf=v=>Math.round(Number(v)*2)/2;
+ for(const g of games){
+  const key=String(g.title||"").replace(/\\s*\\(copia\\s*\\d+\\)$/i,"").trim();
+  if(g.priceRevision===revision)continue;
+  if(g.title==="Max Payne 2: The Fall of Max Payne"&&g.platform!=="PlayStation 2"){
+   delete g.marketPotential;delete g.priceLoose;delete g.priceCase;delete g.priceCIB;delete g.priceNew;delete g.priceSource;delete g.priceConfidence;delete g.priceCheckedAt;
+   g.ask=0;g.floor=0;g.priceRevision=revision;continue;
+  }
+  const m=VERIFIED_GAME_PRICES[key];
+  if(m){
+   if(m.cib!=null)g.marketPotential=m.cib;
+   if(m.loose!=null)g.priceLoose=m.loose;
+   if(m.case!=null)g.priceCase=m.case;
+   if(m.cib!=null)g.priceCIB=m.cib;
+   if(m.sealed!=null)g.priceNew=m.sealed;
+   g.priceSource=m.source;g.priceConfidence=m.confidence;
+  }else if(Number(g.marketPotential)>0){
+   if(String(g.priceSource||"").includes("Full Set PS2 PAL")){
+    g.priceCIB=Number(g.marketPotential);
+    g.priceConfidence="Bassa";
+    g.priceSource=String(g.priceSource)+" · budget medio eBay indicativo, non vendita conclusa; verificare condizione e completezza.";
+   }else if(g.priceCIB==null||g.priceCIB===""){
+    g.priceCIB=Number(g.marketPotential);
+   }
+   if(!g.priceConfidence)g.priceConfidence="Media";
+  }else if(Number(g.priceCIB)>0){
+   g.marketPotential=Number(g.priceCIB);
+  }
+  const base=Number(g.marketPotential||g.priceCIB||0);
+  if(Number.isFinite(base)&&base>0){
+   g.ask=roundHalf(base*1.05);
+   g.floor=roundHalf(base*0.85);
+  }
+  if(g.priceSource)g.priceCheckedAt="2026-12-15";
+  g.priceRevision=revision;
+ }
+}
+
 function applyVerifiedGameMetadata(games){
  for(const g of games){
   const key=String(g.title||'').replace(/\s*\(copia\s*\d+\)$/i,'');
@@ -537,7 +595,7 @@ function renderCatalog(){const q=($('catalogSearch')?.value||'').toLowerCase();c
 function populateGenres(){const sel=$('catalogGenre');if(!sel)return;const chosen=sel.value;const genres=[...new Set(data.flatMap(g=>g.genres||[]))].sort();sel.innerHTML='<option value="">Tutti i generi</option>'+genres.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join('');sel.value=chosen;}
 function renderPrices(){const q=($('priceSearch')?.value||'').toLowerCase();const games=data.filter(g=>(g.title+' '+(g.genres||[]).join(' ')).toLowerCase().includes(q));$('priceRows').innerHTML=games.map(g=>'<tr><td><b>'+esc(g.title)+'</b><br><span class="muted">'+esc(g.platform)+'</span></td><td>'+esc((g.genres||[]).join(', ')||'—')+'</td><td>'+priceCell(g.priceLoose)+'</td><td>'+priceCell(g.priceCase)+'</td><td>'+priceCell(g.priceCIB)+'</td><td>'+priceCell(g.priceNew)+'</td><td>'+(g.priceCheckedAt?esc(g.priceCheckedAt):'Da verificare')+'<br><button onclick="openGame(\''+g.id+'\')">Aggiorna</button></td></tr>').join('')}
 function priceCell(v){return v!=null&&v!==''?euro(v):'—'}
-async function initCatalog(){const ps2=data.filter(g=>g.platform==='PlayStation 2');applyLocalGameDescriptions(ps2);applyVerifiedGameMetadata(ps2);localStorage.setItem(KEY,JSON.stringify(data));
+async function initCatalog(){const ps2=data.filter(g=>g.platform==='PlayStation 2');applyLocalGameDescriptions(ps2);applyVerifiedGameMetadata(ps2);applyVerifiedGamePrices(ps2);localStorage.setItem(KEY,JSON.stringify(data));
 const firstCoverOverrides={
 'Black (copia 2)':'https://images.launchbox-app.com/4af679f0-f786-4fb3-b297-1098dea64406.jpg',
 
