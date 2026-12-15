@@ -1,6 +1,6 @@
 # Retro Game Market — AI Worker
 
-Backend privato per il riconoscimento fotografico dei giochi PS2. Il frontend statico non contiene chiavi API.
+Backend privato per il riconoscimento fotografico multipiattaforma, la ricerca web delle informazioni di gioco e le quotazioni di mercato. Il frontend statico non contiene chiavi API.
 
 ## Provider AI
 Usa Google Gemini Developer API, modello `gemini-2.5-flash`. Il modello supporta immagini e output JSON strutturato. L'accesso gratuito dipende dai limiti e dall'idoneità dell'account Google AI Studio; oltre i limiti o dopo l'attivazione di un piano a pagamento possono applicarsi costi. Controllare sempre la pagina ufficiale dei prezzi prima di abilitare il billing.
@@ -19,4 +19,5 @@ Non inserire mai la chiave API nel codice del sito, in GitHub o nel campo endpoi
 - Accetta immagini JPG, PNG e WebP, massimo 7 MB dal frontend.
 - Le immagini sono inoltrate a Gemini per il riconoscimento; non vengono salvate dal Worker.
 - La foto della copertina non permette di verificare i graffi sul disco.
-- Il Worker identifica il prodotto ma non effettua ancora ricerche di prezzo.
+- Il Worker espone anche `POST /game-info`: usa Google Search grounding tramite Gemini per verificare descrizione italiana, genere, categoria, anno, sviluppatore, editore e fonti. La ricerca viene avviata automaticamente dopo il riconoscimento fotografico, prima della conferma di salvataggio. Richiede `GEMINI_API_KEY` e un redeploy del Worker dopo ogni modifica a `src/index.js`.
+- `POST /market-price` continua a usare `COMPSAPI_KEY` per confrontare le vendite concluse e gli annunci attivi eBay.it. Se il secret non è configurato, la scheda non inventa prezzi.
