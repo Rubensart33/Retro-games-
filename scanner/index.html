@@ -82,6 +82,6 @@ $('save').onclick=async()=>{
   $('status').textContent='Scheda creata e salvata. Apro il catalogo…';
   btn.textContent='✓ Scheda salvata';
   setTimeout(()=>{window.location.href='../?scannerAdded='+encodeURIComponent(id)+'#catalog';},650);
- }catch(e){$('status').textContent='Salvataggio non riuscito: '+e.message+' Verifica lo spazio disponibile sul dispositivo.';btn.disabled=false;btn.textContent='＋ Aggiungi al magazzino';}
+ }catch(e){$('status').textContent='Salvataggio non riuscito: '+e.message+' Verifica lo spazio disponibile sul dispositivo.';btn.disabled=false;btn.textContent='✓ Conferma e aggiungi al catalogo';}
 };
 </script></body></html>
