@@ -35,7 +35,7 @@ header .brand-wordmark{filter:drop-shadow(2px 2px 0 #07152f) drop-shadow(0 0 7px
 @media(min-width:700px){#catalog .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:26px 18px!important}}
 
 /* Scheda tecnica essenziale: nasconde descrizione, genere e trailer */
-.game-detail>h2+.detail-meta,.game-detail>h2+.detail-meta+p{display:none!important}
+.game-detail>h2+.detail-meta{display:none!important}
 /* Categorie catalogo e scorrimento verticale naturale */
 #catalog .catalog-toolbar{grid-template-columns:1fr!important}
 #catalog #catalogGenre{display:none!important}
@@ -108,8 +108,8 @@ header .brand-wordmark{filter:drop-shadow(2px 2px 0 #07152f) drop-shadow(0 0 7px
 .scanner-footnote span{color:#d28aff}
 @media(max-width:480px){.scanner-modal{padding:6px}.scanner-modal-panel.scanner-redesign{padding:15px;border-radius:21px;max-height:calc(100dvh - 12px)}.scanner-redesign .scanner-topline{margin-bottom:20px}.scanner-hero-copy h2{font-size:38px}.scanner-steps{gap:5px}.scanner-step{gap:5px;padding:8px 6px;font-size:10px}.scanner-step span{width:20px;height:20px}.scanner-capture-card,.scanner-result-card{padding:12px}.scanner-format{font-size:8px}.scanner-frame{height:125px}.scanner-actions{grid-template-columns:1fr}.scanner-result-fields{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.scanner-scanline{animation:none}}
-</style></head>
-<body><header class="brand-header"><div class="brand-logo" aria-label="Retro Game Market"><span class="brand-pad" aria-hidden="true">🎮</span><span class="brand-wordmark">RETRO GAME MARKET</span></div><p>Inventario, acquisti, vendite e margini in un unico posto.</p></header>
+#appToast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);z-index:5000;width:min(92vw,440px);padding:15px 17px;border:1px solid rgba(5,255,161,.55);border-radius:16px;background:linear-gradient(145deg,#172b30,#17112b);color:#f7f3ff;box-shadow:0 16px 48px #0009,0 0 22px rgba(5,255,161,.14);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;font-weight:700;line-height:1.45}#appToast.show{opacity:1;transform:translate(-50%,0)}#appToast small{display:block;color:#b9d8cf;font-weight:500;margin-top:3px}</style></head>
+<body><div id="appToast" role="status" aria-live="polite"></div><header class="brand-header"><div class="brand-logo" aria-label="Retro Game Market"><span class="brand-pad" aria-hidden="true">🎮</span><span class="brand-wordmark">RETRO GAME MARKET</span></div><p>Inventario, acquisti, vendite e margini in un unico posto.</p></header>
 <main class="wrap"><section class="stats">
 <div class="stat"><small>Articoli in inventario</small><strong id="sCount">0</strong></div><div class="stat"><small>Capitale investito</small><strong id="sCost">€0,00</strong></div><div class="stat"><small>Valore richiesto</small><strong id="sAsk">€0,00</strong></div><div class="stat"><small>Margine potenziale</small><strong id="sMargin">€0,00</strong></div></section>
 <nav class="tabs"><button class="active" data-tab="inventory">Inventario</button><button data-tab="catalog">🎮 Catalogo</button><button data-tab="prices">💶 Prezziario</button><button data-tab="add">＋ Aggiungi articolo</button><button data-tab="sales">Vendite</button><button data-tab="backup">Backup</button><button data-tab="admin">Amministrazione</button></nav>
@@ -180,6 +180,7 @@ data=restoredSeed.concat(customItems);
 data=mergeDuplicateCatalogEntries(data);
 persistCatalog();
 localStorage.setItem('rgm_catalog_seeded_v1','1');const $=id=>document.getElementById(id);const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);const save=()=>{try{const prior=JSON.parse(localStorage.getItem(KEY)||'[]');const byId=new Map(prior.filter(x=>x&&x.id).map(x=>[x.id,x]));for(const g of data){const old=byId.get(g.id);if(old&&old.cover&&!g.cover)g.cover=old.cover;if(old&&old.coverRegion&&!g.coverRegion)g.coverRegion=old.coverRegion;}}catch(e){}data=mergeDuplicateCatalogEntries(data);persistCatalog();render()};
+let appToastTimer;function showAppToast(title,detail=''){const el=$('appToast');if(!el)return;el.innerHTML='✓ '+esc(title)+(detail?'<small>'+esc(detail)+'</small>':'');el.classList.add('show');clearTimeout(appToastTimer);appToastTimer=setTimeout(()=>el.classList.remove('show'),4200)}
 function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['inventory','catalog','prices','add','sales','backup','admin'].forEach(x=>$(x).classList.toggle('hidden',x!==t));}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function openScanner(){window.location.href='./scanner/'}function closeScanner(){$('scannerModal').classList.add('hidden');document.body.classList.remove('scanner-modal-open')}document.addEventListener('click',event=>{if(event.target.closest('#scannerQuickAccess'))openScanner();if(event.target.closest('#scannerClose')||event.target.id==='scannerModal')closeScanner()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('scannerModal').classList.contains('hidden'))closeScanner()});
@@ -920,8 +921,11 @@ $('scannerAnalyze').onclick=async()=>{
 };
 $('scannerUse').onclick=()=>{
  const title=$('scannerTitle').value.trim();if(!title){$('scannerStatus').textContent='Inserisci il titolo del gioco prima di continuare.';return;}
- tab('add');$('title').value=title;$('platform').value='PlayStation 2';$('condition').value=$('scannerCondition').value;
- $('scannerStatus').textContent='Dati trasferiti alla scheda articolo. Completa prezzo e dettagli e salva.';
+ const platform=$('platform').value==='PlayStation 2'?'PlayStation 2':$('platform').value;const condition=$('scannerCondition').value;
+ const existing=data.find(x=>titleKey(cleanTitle(x.title))===titleKey(cleanTitle(title))&&x.platform===platform);
+ if(existing){existing.qty=Math.max(1,Number(existing.qty)||1)+1;existing.condition=condition||existing.condition;existing.notes=[existing.notes||'','Seconda copia aggiunta tramite AI Game Scanner il '+new Date().toLocaleDateString('it-IT')+'.'].filter(Boolean).join(' ');save();tab('inventory');$('scannerStatus').textContent='Copia aggiunta alla quantità dell’articolo già presente.';showAppToast('Copia aggiunta correttamente',title+' · Quantità aggiornata a '+existing.qty+'. Nessuna riga duplicata.');$('scannerUse').disabled=true;$('scannerUse').textContent='✓ Operazione completata';return;}
+ const item={id:crypto.randomUUID(),title,platform,condition,cost:0,ask:0,floor:0,market:'Non pubblicato',status:'Disponibile',qty:1,notes:'Inserito tramite AI Game Scanner. Titolo e piattaforma riconosciuti automaticamente; prezzo e costo da verificare. Condizione: '+condition+'.',cover:''};
+ data.push(item);save();tab('inventory');$('scannerStatus').textContent='Scheda creata e salvata nel catalogo e nel magazzino.';showAppToast('Scheda prodotto creata correttamente',title+' · Salvata nel catalogo e nel magazzino.');$('scannerUse').disabled=true;$('scannerUse').textContent='✓ Scheda creata';
 };
 window.closeGame=()=> $('gameModal').classList.remove('open');
 $('gameModal').addEventListener('click',e=>{if(e.target===$('gameModal'))closeGame()});
