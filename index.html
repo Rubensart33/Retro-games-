@@ -85,30 +85,25 @@ const researchedCatalogPrices={rgm0102:{ask:12.9,floor:9.5,marketPotential:12,pr
 const restoredSeed=INITIAL_CATALOG.map(seed=>{const old=existingById.get(seed.id);if(!old)return {...seed};const merged={...seed,...old,title:seed.title,platform:seed.platform,cost:seed.cost,notes:seed.notes||old.notes};if(researchedCatalogPrices[seed.id])Object.assign(merged,researchedCatalogPrices[seed.id]);if(Number(seed.qty)===0||seed.status==='Catalogo'||(Array.isArray(old.aliasIds)&&old.aliasIds.length>1))merged.qty=Number(seed.qty)||0;['priceLoose','priceCIB','priceNew','priceSource','priceCheckedAt','marketPotential','priceConfidence'].forEach(k=>{if(seed[k]!==undefined&&(old[k]===undefined||old[k]===''||old[k]===null))merged[k]=seed[k];});if(seed.ask>0&&(!Number(old.ask)||old.ask===0))merged.ask=seed.ask;if(seed.floor>0&&(!Number(old.floor)||old.floor===0))merged.floor=seed.floor;if(seed.market&&(!old.market||old.market==='Non pubblicato'))merged.market=seed.market;if(seed.status==='Da identificare')merged.status='Da identificare';return merged;});
 
 function mergeDuplicateCatalogEntries(items){
- // Consolida esclusivamente i doppioni PS2 con titolo e stato identici.
- // Le schede Catalogo e le righe a quantità zero non diventano mai stock.
- const groups=new Map(),result=[];
- for(const item of items){
-  const qty=Math.max(0,Number(item?.qty)||0);
-  if(!item||item.platform!=='PlayStation 2'||qty===0||item.status==='Catalogo'){
-   result.push({...item,qty});continue;
-  }
-  const canonical=String(item.title||'').replace(/\s*\(copia\s*\d+\)$/i,'').trim();
-  const key=item.platform+'::'+canonical.toLocaleLowerCase('it')+'::'+String(item.status||'Disponibile');
-  if(!groups.has(key)){
-   const copy={...item,title:canonical,qty};
-   groups.set(key,{item:copy});result.push(copy);
-  }else{
-   const base=groups.get(key).item,oldQty=Math.max(0,Number(base.qty)||0),newQty=qty,totalQty=oldQty+newQty;
-   base.cost=totalQty?((Number(base.cost)||0)*oldQty+(Number(item.cost)||0)*newQty)/totalQty:0;
-   base.qty=totalQty;
-   for(const [k,v] of Object.entries(item))if((base[k]===undefined||base[k]===''||base[k]===null||base[k]===0||Array.isArray(base[k])&&!base[k].length)&&v!==undefined&&v!==''&&v!==null)base[k]=v;
-   if(!base.cover&&item.cover)base.cover=item.cover;
-   if(item.notes&&item.notes!==base.notes&&!String(base.notes||'').includes(item.notes))base.notes=(base.notes?base.notes+'\n\n':'')+'Seconda copia: '+item.notes;
-   base.aliasIds=[...new Set([...(base.aliasIds||[base.id]),item.id])];
-  }
+ // Riconcilia esclusivamente le coppie fisiche confermate nel controllo inventario.
+ const pairs=[['rgm0011','rgm0024','WRC II Extreme'],['rgm0031','rgm0100','Black'],['rgm0077','rgm0088','Kung Fu Panda'],['rgm0081','rgm0091','Peter Jackson’s King Kong']];
+ const byId=new Map(items.filter(Boolean).map(x=>[x.id,x]));
+ const removed=new Set();
+ for(const [primaryId,copyId,title] of pairs){
+  const a=byId.get(primaryId),b=byId.get(copyId);
+  if(!a||!b||a.platform!=='PlayStation 2'||b.platform!=='PlayStation 2')continue;
+  const qa=Math.max(0,Number(a.qty)||0),qb=Math.max(0,Number(b.qty)||0);
+  if(qa+qb===0||a.status==='Catalogo'||b.status==='Catalogo')continue;
+  const total=qa+qb;
+  a.title=title;
+  a.qty=total;
+  a.cost=total?((Number(a.cost)||0)*qa+(Number(b.cost)||0)*qb)/total:0;
+  a.aliasIds=[...new Set([...(a.aliasIds||[a.id]),...(b.aliasIds||[b.id])])];
+  if(b.notes&&b.notes!==a.notes&&!String(a.notes||'').includes(b.notes))a.notes=(a.notes? a.notes+'\n\n':'')+'Dettagli seconda copia: '+b.notes;
+  for(const [k,v] of Object.entries(b))if((a[k]===undefined||a[k]===''||a[k]===null||a[k]===0)&&v!==undefined&&v!==''&&v!==null)a[k]=v;
+  removed.add(copyId);
  }
- return result;
+ return items.filter(x=>x&&!removed.has(x.id)).map(x=>({...x,qty:Math.max(0,Number(x.qty)||0)}));
 }
 function persistCatalog(){const serialized=JSON.stringify(data);try{localStorage.setItem(KEY,serialized);return true;}catch(firstError){try{const prefix='rgm_pre_restore_backup_';const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k&&k.startsWith(prefix)).sort((a,b)=>Number(b.slice(prefix.length))-Number(a.slice(prefix.length)));keys.slice(1).forEach(k=>localStorage.removeItem(k));localStorage.setItem(KEY,serialized);return true;}catch(secondError){console.error('Impossibile salvare il catalogo locale. Esportare subito un backup.',secondError);return false;}}}
 const customItems=data.filter(x=>x&&x.id&&!seedIds.has(x.id));
