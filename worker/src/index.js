@@ -57,6 +57,50 @@ export default {
     try { body = await request.json(); }
     catch { return json({ error: "Richiesta non valida." }, 400); }
 
+    if (new URL(request.url).pathname.endsWith("/game-info")) {
+      const title=String(body?.title||"").trim();
+      const platform=String(body?.platform||"").trim();
+      const region=String(body?.region||"").trim();
+      if(title.length<2)return json({ok:false,error:"Titolo non sufficiente per cercare informazioni."},400);
+      if(!env.GEMINI_API_KEY)return json({ok:false,code:"MISSING_GEMINI_API_KEY",error:"Ricerca web AI non disponibile: manca GEMINI_API_KEY."},503);
+      const prompt=[
+        "Agisci come ricercatore di videogiochi e catalogatore. Cerca sul web informazioni affidabili sul videogioco indicato.",
+        "Titolo: "+title+". Piattaforma: "+platform+". Regione/edizione: "+region+".",
+        "Usa Google Search per verificare il gioco corretto e non confonderlo con sequel, remake o titoli omonimi.",
+        "Restituisci SOLO JSON valido con i campi: canonical_title, description_it, genre, category, year, developer, publisher, player_mode, setting, gameplay, confidence, research_note.",
+        "description_it: descrizione originale in italiano di 2-4 frasi che spieghi ambientazione e obiettivo del gioco, non una frase generica.",
+        "genre: generi specifici separati da virgola. category deve essere una sola categoria tra: Sparatutto, Azione, Avventura, Azione e avventura, Arcade, Corse, Sportivo, Picchiaduro, RPG, Strategia e tattica, Simulazione, Puzzle, Platform, Horror, Musica e ritmo, Altro.",
+        "year deve essere l'anno della prima pubblicazione del gioco, non l'anno di una pagina web. developer e publisher devono riferirsi al gioco sulla piattaforma indicata quando possibile.",
+        "Non inventare campi. Se un dato non è verificabile usa stringa vuota e spiega il limite in research_note. confidence è un numero da 0 a 1.",
+        "Non copiare testi promozionali o lunghi estratti: scrivi una sintesi originale. Dai priorità a fonti ufficiali, archivi di videogiochi e database affidabili."
+      ].join("\n");
+      try{
+        let lastError=null;
+        for(const model of GEMINI_MODELS){
+          const url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent";
+          const response=await fetch(url,{method:"POST",headers:{"x-goog-api-key":env.GEMINI_API_KEY,"content-type":"application/json"},body:JSON.stringify({
+            contents:[{role:"user",parts:[{text:prompt}]}],
+            tools:[{google_search:{}}],
+            generationConfig:{temperature:0.2,maxOutputTokens:1400}
+          })});
+          const payload=await response.json().catch(()=>({}));
+          if(!response.ok){lastError=payload?.error?.message||"Ricerca web non riuscita.";if([404,408,429,500,502,503,504].includes(response.status))continue;return json({ok:false,error:lastError},502);}
+          const candidate=payload?.candidates?.[0];
+          const raw=(candidate?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+          const cleaned=raw.replace(/^\s*```(?:json)?/i,"").replace(/```\s*$/,"").trim();
+          const start=cleaned.indexOf("{"),end=cleaned.lastIndexOf("}");
+          if(start<0||end<=start){lastError="La ricerca web non ha restituito una scheda strutturata.";continue;}
+          try{
+            const info=JSON.parse(cleaned.slice(start,end+1));
+            const meta=candidate?.groundingMetadata||{};
+            const sources=(meta.groundingChunks||[]).map(x=>x.web).filter(x=>x?.uri).slice(0,6).map(x=>({title:String(x.title||"Fonte web").slice(0,180),url:x.uri}));
+            return json({ok:true,info:{canonical_title:String(info.canonical_title||title),description_it:String(info.description_it||""),genre:String(info.genre||""),category:String(info.category||"Altro"),year:String(info.year||""),developer:String(info.developer||""),publisher:String(info.publisher||""),player_mode:String(info.player_mode||""),setting:String(info.setting||""),gameplay:String(info.gameplay||""),confidence:Math.max(0,Math.min(1,Number(info.confidence)||0)),research_note:String(info.research_note||"")},sources,model,grounded:Boolean(meta.groundingChunks?.length),searchedAt:new Date().toISOString()});
+          }catch{lastError="La ricerca web ha restituito dati non leggibili.";continue;}
+        }
+        return json({ok:false,error:lastError||"Ricerca web non disponibile."},502);
+      }catch(error){return json({ok:false,error:"Errore durante la ricerca web: "+(error?.message||"connessione non disponibile")},502);}
+    }
+
     if (new URL(request.url).pathname.endsWith("/market-price")) {
       const title=String(body?.title||"").trim();
       const platform=String(body?.platform||"").trim();
