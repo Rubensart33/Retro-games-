@@ -1,0 +1,23 @@
+/* RETRO AI — pannello indipendente dal catalogo */
+#retroAiFab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:1001;width:60px;height:60px;border:1px solid rgba(1,205,254,.75);border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#17223d,#28143d);color:#fff;box-shadow:0 0 22px rgba(1,205,254,.28),0 8px 26px rgba(0,0,0,.4);font-size:27px;cursor:pointer}
+#retroAiFab:focus-visible,#retroAiPanel button:focus-visible,#retroAiPanel input:focus-visible{outline:2px solid #01cdfe;outline-offset:3px}
+#retroAiPanel{position:fixed;z-index:1002;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 24px));height:min(650px,calc(100dvh - 125px));display:none;grid-template-rows:auto auto 1fr auto;background:#120d22;border:1px solid rgba(1,205,254,.42);border-radius:20px;overflow:hidden;box-shadow:0 18px 65px #000b;color:#f7f3ff}
+#retroAiPanel.is-open{display:grid}
+.retro-ai-head{display:flex;align-items:center;gap:11px;padding:15px;background:linear-gradient(110deg,#17213b,#28143b);border-bottom:1px solid #46305f}
+.retro-ai-avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#162d43;color:#01cdfe;font-size:23px}
+.retro-ai-head strong,.retro-ai-head small{display:block}.retro-ai-head small{color:#b9b0ce;font-size:11px;margin-top:3px}
+.retro-ai-close{margin-left:auto;background:transparent;border:0;color:#d9d2e8;font-size:24px;padding:5px}
+.retro-ai-notice{padding:10px 14px;background:#1a1530;color:#c9bfdc;font-size:11px;line-height:1.45;border-bottom:1px solid #38284e}
+.retro-ai-body{padding:15px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.retro-ai-welcome{font-size:14px;line-height:1.5;color:#eee8fa}
+.retro-ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.retro-ai-actions button{min-height:62px;text-align:left;padding:10px;border:1px solid #4b3865;border-radius:12px;background:#1b1530;color:#f7f3ff;font-size:12px;font-weight:650}
+.retro-ai-actions button span{display:block;font-size:19px;margin-bottom:5px;color:#01cdfe}
+.retro-ai-bubble{max-width:90%;padding:11px 13px;border-radius:14px;background:#211936;color:#eee8fa;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.retro-ai-bubble.user{align-self:flex-end;background:#173248;border:1px solid #20516a}
+.retro-ai-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #46305f;background:#171129}
+.retro-ai-compose input{flex:1;min-width:0;margin:0!important;border-radius:12px!important}
+.retro-ai-compose button{flex:0 0 46px;border:0;border-radius:12px;background:linear-gradient(110deg,#01cdfe,#b967ff);color:#10091f;font-size:19px;font-weight:800}
+.retro-ai-compose button:disabled{opacity:.45}
+@media(min-width:700px){#retroAiFab{right:28px;bottom:28px}#retroAiPanel{right:28px;bottom:100px}}
+@media(prefers-reduced-motion:no-preference){#retroAiFab{transition:transform .18s ease,box-shadow .18s ease}#retroAiFab:active{transform:scale(.94)}}
