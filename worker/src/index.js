@@ -74,7 +74,8 @@ export default {
           const archiveResponse=await fetch(archiveUrl);
           if(archiveResponse.ok){
             const archive=await archiveResponse.json();
-            const match=archive[key]||Object.entries(archive).find(([name])=>normalize(name).replace(/[^a-z0-9]/g,"")===key)?.[1];
+            const rawMatch=archive[key]||Object.entries(archive).find(([name])=>normalize(name).replace(/[^a-z0-9]/g,"")===key)?.[1];
+            const match=Array.isArray(rawMatch?.[0])?rawMatch[0]:rawMatch;
             if(match&&Array.isArray(match[2])&&match[2].length){
               const images=match[2];
               const chosen=images.find(x=>x[0]==="Italy")||images.find(x=>x[0]==="Europe")||images.find(x=>x[0]==="World")||images.find(x=>x[0]==="United Kingdom")||images[0];
