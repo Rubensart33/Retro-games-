@@ -4,7 +4,7 @@ const RESULT_SCHEMA = {
   type: "OBJECT",
   properties: {
     title: { type: "STRING" },
-    platform: { type: "STRING", enum: ["PlayStation 2", "Non determinata"] },
+    platform: { type: "STRING", enum: ["PlayStation", "PlayStation 2", "PlayStation 3", "PlayStation 4", "PlayStation 5", "PSP", "PS Vita", "Xbox", "Xbox 360", "Xbox One", "Xbox Series X|S", "Nintendo Entertainment System", "Super Nintendo", "Nintendo 64", "GameCube", "Wii", "Wii U", "Nintendo Switch", "Game Boy", "Game Boy Advance", "Nintendo DS", "Nintendo 3DS", "PC", "Altro", "Non determinata"] },
     region: { type: "STRING" },
     language: { type: "STRING" },
     product_code: { type: "STRING" },
@@ -64,11 +64,11 @@ export default {
     const base64Data = match[2];
 
     const prompt = [
-      "Sei uno specialista di videogiochi PlayStation 2.",
+      "Sei uno specialista di videogiochi e collezionismo videoludico per tutte le piattaforme: Sony PlayStation, Microsoft Xbox, Nintendo e PC.",
       "Identifica il gioco mostrato nella fotografia della copertina o confezione.",
       "Leggi solo informazioni realmente visibili. Non inventare titolo, codice, regione o lingua.",
       "Se la foto non permette un'identificazione affidabile, scrivi 'Non identificato' nel titolo e spiega i dubbi nelle osservazioni.",
-      "La piattaforma deve essere PlayStation 2 solo se ci sono prove visive; altrimenti Non determinata.",
+      "Riconosci la piattaforma leggendo il logo sulla confezione, il formato della custodia, il marchio e gli altri indizi visivi. Scegli una piattaforma dall’elenco previsto solo quando ci sono prove visive; altrimenti Non determinata. Non confondere edizioni o generazioni.",
       "La confidenza è un numero da 0 a 1.",
       "Non valutare i graffi del disco da una foto della copertina. Se serve controllare il disco, imposta needs_disc_photo=true.",
       "Non stimare prezzi e non inventare dati di mercato: questa chiamata serve esclusivamente al riconoscimento."
