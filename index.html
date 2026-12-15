@@ -834,7 +834,7 @@ $('scannerUse').onclick=()=>{
  const title=$('scannerTitle').value.trim();if(!title){$('scannerStatus').textContent='Inserisci il titolo del gioco prima di continuare.';return;}
  tab('add');$('title').value=title;$('platform').value='PlayStation 2';$('condition').value=$('scannerCondition').value;
  $('scannerStatus').textContent='Dati trasferiti alla scheda articolo. Completa prezzo e dettagli e salva.';
-});
+};
 window.closeGame=()=> $('gameModal').classList.remove('open');
 $('gameModal').addEventListener('click',e=>{if(e.target===$('gameModal'))closeGame()});
 $('catalogSearch').addEventListener('input',renderCatalog);$('catalogGenre').addEventListener('change',renderCatalog);$('catalogPlatform').addEventListener('change',renderCatalog);$('priceSearch').addEventListener('input',renderPrices);
