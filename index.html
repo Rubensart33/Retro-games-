@@ -68,14 +68,14 @@ function mergeDuplicateCatalogEntries(items){
  const groups=new Map(),result=[];
  for(const item of items){
   if(!item||item.platform!=='PlayStation 2'){result.push(item);continue;}
-  const canonical=String(item.title||'').replace(/\\s*\\(copia\\s*\\d+\\)$/i,'').trim();
+  const canonical=String(item.title||'').replace(/\s*\(copia\s*\d+\)$/i,'').trim();
   const key=item.platform+'::'+canonical.toLocaleLowerCase('it');
   if(!groups.has(key)){const copy={...item,title:canonical,qty:Math.max(1,Number(item.qty)||1)};groups.set(key,{item:copy});result.push(copy);}
   else{
    const base=groups.get(key).item,oldQty=Math.max(1,Number(base.qty)||1),newQty=Math.max(1,Number(item.qty)||1);
    const knownCost=Number(base.cost||0)*oldQty+Number(item.cost||0)*newQty;
    const knownQty=(Number(base.cost||0)>0?oldQty:0)+(Number(item.cost||0)>0?newQty:0);
-   base.qty=oldQty+newQty;base.cost=knownQty?knownCost/base.qty:0;
+   base.qty=oldQty+newQty;base.cost=knownQty?knownCost/knownQty:0;
    for(const [k,v] of Object.entries(item))if((base[k]===undefined||base[k]===''||base[k]===null||base[k]===0||Array.isArray(base[k])&&!base[k].length)&&v!==undefined&&v!==''&&v!==null)base[k]=v;
    if(!base.cover&&item.cover)base.cover=item.cover;
    if(item.notes&&item.notes!==base.notes&&!String(base.notes||'').includes(item.notes))base.notes=(base.notes?base.notes+'\\n\\n':'')+'Altra copia: '+item.notes;
@@ -508,7 +508,7 @@ const VERIFIED_GAME_METADATA={
 };
 function applyVerifiedGameMetadata(games){
  for(const g of games){
-  const key=String(g.title||'').replace(/\\s*\\(copia\\s*\\d+\\)$/i,'');
+  const key=String(g.title||'').replace(/\s*\(copia\s*\d+\)$/i,'');
   const m=VERIFIED_GAME_METADATA[key];
   if(!m)continue;
   for(const field of ['year','releaseDate','developer','publisher','genres','players','classification','classificationSystem','source']){
