@@ -69,6 +69,19 @@ const currentPriceOverrides={"rgm0102":{"ask":12.9,"floor":9.5,"marketPotential"
 restoredSeed.forEach(g=>{if(currentPriceOverrides[g.id])Object.assign(g,currentPriceOverrides[g.id]);});
 const customItems=data.filter(x=>x&&x.id&&!seedIds.has(x.id));
 data=restoredSeed.concat(customItems);
+// L'inventario fisico contiene una sola copia di Watch Dogs: elimina eventuali righe duplicate
+// (incluse quelle etichettate come copia 2, copia 3, ecc.) e mantiene una sola unità.
+{
+ const isWatchDogs=x=>/^watch\\s*dogs(?:\\s*\\(copia\\s*\\d+\\))?$/i.test(String(x?.title||'').trim());
+ const matches=data.filter(isWatchDogs);
+ if(matches.length){
+  const keep=matches.find(x=>Number(x.qty)>0&&x.status!=='Venduto')||matches[0];
+  keep.title='Watch Dogs';
+  keep.qty=1;
+  data=data.filter(x=>!isWatchDogs(x)||x===keep);
+ }
+}
+
 try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem('rgm_catalog_seeded_v1','1');}catch(storageWriteError){console.warn('Salvataggio locale non disponibile: catalogo mostrato in sola sessione.',storageWriteError);}const $=id=>document.getElementById(id);const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);const save=()=>{try{const prior=JSON.parse(localStorage.getItem(KEY)||'[]');const byId=new Map(prior.filter(x=>x&&x.id).map(x=>[x.id,x]));for(const g of data){const old=byId.get(g.id);if(old&&old.cover&&!g.cover)g.cover=old.cover;if(old&&old.coverRegion&&!g.coverRegion)g.coverRegion=old.coverRegion;}}catch(e){}localStorage.setItem(KEY,JSON.stringify(data));render()};
 function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['inventory','catalog','prices','add','sales','backup','admin'].forEach(x=>$(x).classList.toggle('hidden',x!==t));}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
