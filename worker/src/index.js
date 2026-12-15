@@ -23,7 +23,7 @@ function json(data, status = 200) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "access-control-allow-origin": ALLOWED_ORIGIN,
-      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-methods": "GET, POST, OPTIONS",
       "access-control-allow-headers": "content-type",
       "vary": "Origin"
     }
@@ -47,8 +47,9 @@ export default {
         }
       });
     }
-    if (request.method !== "POST") return json({ error: "Usa POST." }, 405);
-    if (!env.GEMINI_API_KEY) return json({ error: "Backend non configurato: manca il segreto GEMINI_API_KEY su Cloudflare." }, 503);
+    if (request.method === "GET") return json({ ok: true, service: "Retro Game Market AI", configured: Boolean(env.GEMINI_API_KEY), model: "gemini-2.5-flash", platforms: "multi-platform" });
+    if (request.method !== "POST") return json({ error: "Metodo non supportato. Usa GET per lo stato o POST per analizzare una foto." }, 405);
+    if (!env.GEMINI_API_KEY) return json({ ok: false, code: "MISSING_GEMINI_API_KEY", error: "Backend non configurato: manca il secret GEMINI_API_KEY su Cloudflare. Aggiungilo in Workers & Pages > retro-game-market-ai > Settings > Variables and Secrets e fai Deploy." }, 503);
 
     let body;
     try { body = await request.json(); }
