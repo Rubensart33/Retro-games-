@@ -1,5 +1,6 @@
 const ALLOWED_ORIGIN = "https://rubensart33.github.io";
 const MAX_IMAGE_CHARS = 10 * 1024 * 1024;
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
 const RESULT_SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -47,7 +48,7 @@ export default {
         }
       });
     }
-    if (request.method === "GET") return json({ ok: true, service: "Retro Game Market AI", configured: Boolean(env.GEMINI_API_KEY), model: "gemini-2.5-flash", platforms: "multi-platform" });
+    if (request.method === "GET") return json({ ok: true, service: "Retro Game Market AI", configured: Boolean(env.GEMINI_API_KEY), model: GEMINI_MODELS[0], fallbackModels: GEMINI_MODELS, platforms: "multi-platform" });
     if (request.method !== "POST") return json({ error: "Metodo non supportato. Usa GET per lo stato o POST per analizzare una foto." }, 405);
     if (!env.GEMINI_API_KEY) return json({ ok: false, code: "MISSING_GEMINI_API_KEY", error: "Backend non configurato: manca il secret GEMINI_API_KEY su Cloudflare. Aggiungilo in Workers & Pages > retro-game-market-ai > Settings > Variables and Secrets e fai Deploy." }, 503);
 
@@ -76,34 +77,53 @@ export default {
     ].join(" ");
 
     try {
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-      const aiResponse = await fetch(url, {
-        method: "POST",
-        headers: {
-          "x-goog-api-key": env.GEMINI_API_KEY,
-          "content-type": "application/json"
-        },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: RESULT_SCHEMA,
-            temperature: 0.1,
-            maxOutputTokens: 700
+      let lastError = null;
+      let result = null;
+      let activeModel = null;
+      for (const model of GEMINI_MODELS) {
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+        const aiResponse = await fetch(url, {
+          method: "POST",
+          headers: {
+            "x-goog-api-key": env.GEMINI_API_KEY,
+            "content-type": "application/json"
+          },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: RESULT_SCHEMA,
+              maxOutputTokens: 700
+            }
+          })
+        });
+        const payload = await aiResponse.json().catch(() => ({}));
+        if (aiResponse.ok) {
+          const outputText = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+          if (!outputText) {
+            lastError = "La risposta AI era vuota. Riprova con una foto più nitida.";
+            continue;
           }
-        })
-      });
-      const payload = await aiResponse.json();
-      if (!aiResponse.ok) {
+          try {
+            result = JSON.parse(outputText);
+            activeModel = model;
+            break;
+          } catch {
+            lastError = "Non è stato possibile leggere il risultato AI.";
+            continue;
+          }
+        }
+        const status = aiResponse.status;
         const message = payload?.error?.message || "Il servizio Gemini non ha completato l'analisi.";
-        return json({ error: message }, 502);
+        lastError = message;
+        // Move to the next compatible model only for retired/unavailable models,
+        // quota/rate-limit exhaustion, or temporary upstream failures.
+        if (![404, 408, 429, 500, 502, 503, 504].includes(status)) {
+          return json({ error: message, model, code: status === 400 ? "INVALID_REQUEST" : "UPSTREAM_ERROR" }, 502);
+        }
       }
-      const outputText = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-      if (!outputText) return json({ error: "La risposta AI era vuota. Riprova con una foto più nitida." }, 502);
-      let result;
-      try { result = JSON.parse(outputText); }
-      catch { return json({ error: "Non è stato possibile leggere il risultato AI." }, 502); }
-      return json({ ok: true, result });
+      if (!result) return json({ error: lastError || "Nessun modello Gemini disponibile in questo momento.", code: "ALL_MODELS_UNAVAILABLE", attemptedModels: GEMINI_MODELS }, 502);
+      return json({ ok: true, result, model: activeModel, fallbackUsed: activeModel !== GEMINI_MODELS[0] });
     } catch {
       return json({ error: "Errore di collegamento a Gemini. Riprova tra poco." }, 502);
     }
