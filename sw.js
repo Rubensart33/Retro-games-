@@ -1,4 +1,4 @@
-const CACHE="retro-game-market-v98";
+const CACHE="retro-game-market-v99";
 const ASSETS=["./","./index.html","./manifest.webmanifest","./retro-market-icon.png?v=2","./ai-game-scanner.svg?v=1","./scanner/","./scanner/index.html"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
