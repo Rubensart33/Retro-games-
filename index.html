@@ -628,9 +628,15 @@ const VERIFIED_GAME_PRICES={
  "Black":{loose:6.35,cib:15.57,sealed:77.05,source:"Gamevaro · PAL CIB e vendite monitorate; Retro Index PAL per loose · https://gamevaro.com/games/ps2/ps2-black",confidence:"Media"},
  "Tom Clancy's Splinter Cell: Double Agent":{loose:6,cib:10,sealed:22,source:"Retro Index PAL España e PriceCharting PAL · fonti discordanti; valore medio prudenziale · https://retroindex.es/ps2/tom-clancy-s-splinter-cell-double-agent",confidence:"Bassa"},
  "Crash Twinsanity":{cib:14.5,source:"Media prudenziale tra GamePriceFeed (campione ridotto) e Full Set PS2 PAL · https://gamepricefeed.com/it/game/ps2/crash-twinsanity",confidence:"Bassa"}
-};
+,
+  "Mercenaries 2: Inferno di Fuoco": {"loose":5.5,"case":7,"cib":9.5,"sealed":14.9,"source":"Confronto 15/12/2026: vendite concluse PAL/ITA eBay/Vinted consultate in precedenza (fascia storica 6–13 USD; copia italiana rilevata a 12,92 USD); riscontro annuncio usato italiano €3,00 e sigillato €14,90. Prezzo CIB prudenziale stimato, non media di sole vendite italiane. https://www.emporiodimilo.it/shop/videogames/playstation-2/ · https://www.ebay.it/b/Videogiochi-per-Strategia-EA/139973/bn_7114524774","confidence":"Media"},
+  "Medal of Honor: Vanguard": {"loose":3.5,"case":4.5,"cib":5.5,"sealed":10,"source":"Vendite concluse PAL recenti GameCollecting: Vinted ITA €4,37 (25/11), eBay completo €7,86 (24/11), altri PAL spesso €3–5; conferma precedente mediana eBay ITA circa €14 su campione molto piccolo (2 vendite). Prezzo CIB prudenziale €5,50. https://gamecollecting.app/games/playstation-2/medal-of-honor-vanguard/eu","confidence":"Media"},
+  "Ace Combat: Squadron Leader": {"loose":6,"case":7.5,"cib":9,"sealed":18,"source":"Riferimento precedente: mediana vendite PAL circa €9 su 4 vendite concluse; annunci correnti osservati da €10 a €28+ (non venduti, quindi non usati come mediana). https://www.ebay.it/ · https://www.vinted.it/","confidence":"Media-bassa"},
+  "Medal of Honor: European Assault": {"loose":4,"case":6,"cib":9,"sealed":15.5,"source":"Confronto vendite PAL/ITA eBay/Vinted già consultate: fascia realistica circa €7–12 per standard completa; Platinum italiana rilevata a 15,46 USD (non applicata automaticamente alla standard). Prezzo CIB prudenziale €9. https://www.ebay.it/ · https://www.vinted.it/","confidence":"Media-bassa"},
+  "SOCOM 3: U.S. Navy SEALs": {"loose":4,"case":6,"cib":9,"sealed":15,"source":"Vendite PAL/ITA concluse eBay/Vinted consultate in precedenza: riferimenti circa 6–17 USD; annunci correnti eBay/retailer oscillano molto (circa €4–18) e non sono vendite concluse. Prezzo CIB prudenziale €9. https://www.ebay.it/ · https://www.vinted.it/","confidence":"Media-bassa"},
+  "SOCOM II: U.S. Navy SEALs": {"loose":5,"case":7,"cib":10.5,"sealed":17,"source":"Vendite italiane PAL concluse già consultate: riferimenti $11,52 e $12,51 (circa €10–11 al cambio indicativo); prezzo CIB prudenziale €10,50. Annunci correnti non trattati come vendite concluse. https://www.ebay.it/ · https://www.vinted.it/","confidence":"Media-bassa"}};
 function applyVerifiedGamePrices(games){
- const revision="2026-12-15-market-v1";
+ const revision="2026-12-15-market-v2";
  const roundHalf=v=>Math.round(Number(v)*2)/2;
  for(const g of games){
   const key=String(g.title||"").replace(/\s*\(copia\s*\d+\)$/i,"").trim();
