@@ -109,7 +109,17 @@ export default {
               const data=await res.json();
               const hits=data?.query?.search||[];
               if(!hits.length)return null;
-              const pageTitle=hits[0].title;
+              const normTitle=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+              const wanted=normTitle(title).split(" ").filter(w=>w.length>1);
+              const sequelToken=wanted.find(w=>/^(ii|iii|iv|2|3|4|v)$/.test(w));
+              const ranked=hits.map(hit=>{
+                const candidate=normTitle(hit.title);
+                const overlap=wanted.filter(w=>candidate.split(" ").includes(w)).length/Math.max(1,wanted.length);
+                const sequelOk=!sequelToken||candidate.split(" ").includes(sequelToken)||(sequelToken==="ii"&&candidate.includes("back to baghdad"));
+                return {hit,score:overlap+(sequelOk?0.2:-1),sequelOk};
+              }).filter(x=>x.sequelOk).sort((a,b)=>b.score-a.score);
+              if(!ranked.length||ranked[0].score<0.9)return null;
+              const pageTitle=ranked[0].hit.title;
               const pageUrl=new URL("https://"+lang+".wikipedia.org/w/api.php");
               pageUrl.search=new URLSearchParams({action:"query",prop:"extracts|info",titles:pageTitle,explaintext:"1",exchars:"6500",inprop:"url",format:"json"}).toString();
               const pr=await fetch(pageUrl,{headers:{"user-agent":"RetroGameMarket/1.0 (game catalog research)"}});
