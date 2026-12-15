@@ -72,7 +72,7 @@ data=restoredSeed.concat(customItems);
 // L'inventario fisico contiene una sola copia di Watch Dogs: elimina eventuali righe duplicate
 // (incluse quelle etichettate come copia 2, copia 3, ecc.) e mantiene una sola unità.
 {
- const isWatchDogs=x=>/^watch\\s*dogs(?:\\s*\\(copia\\s*\\d+\\))?$/i.test(String(x?.title||'').trim());
+ const isWatchDogs=x=>/^watch\s*dogs(?:\s*\(copia\s*\d+\))?$/i.test(String(x?.title||'').trim());
  const matches=data.filter(isWatchDogs);
  if(matches.length){
   const keep=matches.find(x=>Number(x.qty)>0&&x.status!=='Venduto')||matches[0];
