@@ -12,13 +12,13 @@ main{max-width:760px;margin:0 auto;padding:24px 0 42px}.top{display:flex;align-i
 <div class="top"><div class="brand">RETRO GAME MARKET · STRUMENTO COLLEGATO</div><a class="back" href="../">← Gestionale</a></div>
 <section class="hero"><div class="top"><h1>📷 AI Game Scanner</h1><span class="tag">Modulo separato</span></div><p class="muted">Programma indipendente collegato al magazzino Retro Game Market. Acquisisci la copertina, riconosci il gioco e trasferisci i dati nel gestionale senza modificare gli articoli già presenti.</p></section>
 <section class="panel">
-<div class="drop"><div class="emoji">🎮</div><h2>Fotografa o scegli una copertina</h2><p class="muted">Immagine nitida, frontale e ben illuminata. Per ora il riconoscimento del backend esistente è limitato alla PlayStation 2.</p>
+<div class="drop"><div class="emoji">🎮</div><h2>Fotografa o scegli una copertina</h2><p class="muted">Immagine nitida, frontale e ben illuminata. Il riconoscimento è stato esteso alle principali piattaforme PlayStation, Xbox, Nintendo e PC.</p>
 <div class="actions"><button id="camera" class="primary">📸 Apri fotocamera</button><button id="choose">🖼️ Scegli foto</button></div><input id="photo" class="hidden" type="file" accept="image/*" capture="environment"><img id="preview" class="preview hidden" alt="Anteprima copertina"></div>
 <label for="endpoint">Server AI (Cloudflare Worker)</label><input id="endpoint" type="url" autocomplete="url">
 <button id="analyze" class="primary wide" disabled style="margin-top:14px">✨ Analizza copertina</button>
 <div id="status" class="status" role="status" aria-live="polite">In attesa di una fotografia.</div>
 <div id="resultBox" class="hidden"><hr style="border-color:#49375f;margin:20px 0"><h2>Risultato riconoscimento</h2><label for="title">Titolo</label><input id="title" placeholder="Titolo riconosciuto"><label for="platform">Piattaforma</label><input id="platform" value="PlayStation 2"><label for="condition">Condizione</label><select id="condition"><option>Da verificare</option><option>Completo</option><option>Senza manuale</option><option>Solo disco</option><option>Da testare</option><option>Difettoso</option></select><div id="details" class="result"></div><button id="save" class="primary wide">＋ Aggiungi al magazzino del gestionale</button></div>
-<p class="footer">Le nuove schede vengono aggiunte alla memoria locale condivisa con il gestionale su questo dispositivo. Il catalogo esistente non viene sostituito. Prezzi e valutazioni di mercato saranno collegati in una fase successiva.</p>
+<p class="footer">Le nuove schede vengono aggiunte alla memoria locale condivisa con il gestionale su questo dispositivo. Il catalogo esistente non viene sostituito. Il riconoscimento visivo non sostituisce il controllo manuale. Prezzi e valutazioni di mercato saranno collegati in una fase successiva.</p>
 </section></main>
 <script>
 const $=id=>document.getElementById(id), KEY='rgm_items_v1', ENDPOINT_KEY='rgm_ai_scanner_endpoint_v1';
