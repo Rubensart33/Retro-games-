@@ -57,6 +57,38 @@ export default {
     try { body = await request.json(); }
     catch { return json({ error: "Richiesta non valida." }, 400); }
 
+    if (new URL(request.url).pathname.endsWith("/market-price")) {
+      const title=String(body?.title||"").trim();
+      const platform=String(body?.platform||"").trim();
+      const region=String(body?.region||"").trim();
+      if(title.length<3)return json({ok:false,error:"Titolo non sufficiente per cercare quotazioni."},400);
+      if(!env.COMPSAPI_KEY)return json({ok:false,code:"MISSING_COMPSAPI_KEY",error:"Motore prezzi non ancora collegato: manca il secret COMPSAPI_KEY. Il riconoscimento AI funziona separatamente."},503);
+      const query=[title,platform==="PlayStation 2"?"PS2":platform,region==="PAL"?"PAL":""].filter(Boolean).join(" ");
+      const headers={"X-API-Key":env.COMPSAPI_KEY,"User-Agent":"RetroGameMarket/1.0"};
+      const soldUrl=new URL("https://api.compsapi.com/v1/sold");
+      soldUrl.search=new URLSearchParams({q:query,site:"IT",days:"365",size:"100",best_offer:"1",native_price:"1",stats:"1",exclude:"ai_junk"}).toString();
+      const soldResponse=await fetch(soldUrl,{headers});
+      if(!soldResponse.ok)return json({ok:false,code:"MARKET_API_ERROR",error:"Il servizio quotazioni eBay ha risposto HTTP "+soldResponse.status},502);
+      const sold=await soldResponse.json();
+      const norm=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+      const wanted=norm(title).split(" ").filter(w=>w.length>2);
+      const rows=(Array.isArray(sold.items)?sold.items:[]).filter(x=>{
+        const t=norm(x.title);
+        return wanted.length&&wanted.filter(w=>t.includes(w)).length>=Math.max(1,Math.ceil(wanted.length*.65));
+      }).map(x=>Number(x.native_price??x.price)).filter(x=>Number.isFinite(x)&&x>0).sort((a,b)=>a-b);
+      const median=a=>{if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;};
+      const mid=median(rows),q1=rows.length?rows[Math.floor((rows.length-1)*.25)]:null,q3=rows.length?rows[Math.ceil((rows.length-1)*.75)]:null;
+      const activeUrl=new URL("https://api.compsapi.com/v1/active");
+      activeUrl.search=new URLSearchParams({q:query,site:"IT",per_page:"100",sort:"price_asc"}).toString();
+      let active={items:[]};
+      try{const ar=await fetch(activeUrl,{headers});if(ar.ok)active=await ar.json();}catch{}
+      const asks=(Array.isArray(active.items)?active.items:[]).map(x=>Number(x.native_price??x.price)).filter(x=>Number.isFinite(x)&&x>0).sort((a,b)=>a-b);
+      if(!rows.length)return json({ok:true,found:false,title,query,soldCount:0,activeCount:asks.length,marketValue:null,askSuggested:null,source:"CompsAPI/eBay.it",message:"Nessuna vendita conclusa sufficientemente corrispondente. Non viene inventato alcun prezzo."});
+      const confidence=rows.length>=8?"Alta":rows.length>=4?"Media":"Bassa";
+      const askSuggested=Math.round((mid*.95)*100)/100;
+      return json({ok:true,found:true,title,query,currency:"EUR",soldCount:rows.length,soldMedian:Math.round(mid*100)/100,soldP25:q1===null?null:Math.round(q1*100)/100,soldP75:q3===null?null:Math.round(q3*100)/100,activeCount:asks.length,activeMedian:median(asks),marketValue:Math.round(mid*100)/100,askSuggested,confidence,source:"CompsAPI · vendite concluse eBay.it, ultimi 365 giorni",checkedAt:new Date().toISOString(),note:"Prezzo basato sulle vendite concluse; annunci attivi mostrati separatamente. Condizione fisica da verificare."});
+    }
+
     const imageData = body && body.imageData;
     if (typeof imageData !== "string" || imageData.length > MAX_IMAGE_CHARS) {
       return json({ error: "Immagine mancante o troppo grande (massimo circa 7 MB)." }, 400);
