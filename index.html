@@ -1002,10 +1002,13 @@ async function enrichScannedGame(g){
   const payload=await response.json();
   if(response.ok&&payload.ok&&payload.found){
    g.soldMedian=payload.soldMedian||0;g.soldP25=payload.soldP25||0;g.soldP75=payload.soldP75||0;g.soldCount=payload.soldCount||0;g.activeMedian=payload.activeMedian||0;g.activeCount=payload.activeCount||0;
-   g.marketPotential=payload.marketValue||0;g.ask=payload.askSuggested||g.ask||0;g.floor=payload.soldP25||g.floor||0;
+   g.marketPotential=payload.marketValue||0;g.floor=payload.soldP25||g.floor||0;
+   const conditionFactors={"Completo":1,"Senza manuale":0.85,"Solo disco":0.65,"Da verificare":0.75,"Da testare":0.5,"Difettoso":0};
+   const conditionFactor=conditionFactors[g.condition]??0.75;
+   g.ask=Math.round((Number(payload.soldMedian||payload.marketValue||0)*conditionFactor*0.95)*100)/100;
    if(g.condition==="Completo")g.priceCIB=payload.marketValue||g.priceCIB||0;
-   else if(g.condition==="Senza manuale")g.priceCase=payload.marketValue||g.priceCase||0;
-   else if(g.condition==="Solo disco")g.priceLoose=payload.marketValue||g.priceLoose||0;
+   else if(g.condition==="Senza manuale")g.priceCase=Math.round(Number(payload.marketValue||0)*0.85*100)/100;
+   else if(g.condition==="Solo disco")g.priceLoose=Math.round(Number(payload.marketValue||0)*0.65*100)/100;
    g.priceSource=payload.source||"CompsAPI · vendite concluse eBay.it";g.priceCheckedAt=(payload.checkedAt||new Date().toISOString()).slice(0,10);g.priceConfidence=payload.confidence||"Non disponibile";g.market="Valutazione automatica eBay.it";
   }else{g.priceLookupNote=payload.message||payload.error||"Nessuna vendita conclusa sufficientemente corrispondente.";}
  }catch(error){g.priceLookupNote="Ricerca prezzi non riuscita: "+error.message;}
