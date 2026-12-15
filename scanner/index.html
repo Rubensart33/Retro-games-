@@ -51,7 +51,7 @@ function renderGameResearch(){
 async function researchGame(title,platform,region){
  gameResearch=null;gameResearchTitle=title;renderGameResearch();
  try{
-  const endpoint=$('endpoint').value.trim().replace(/\\/$/,'');
+  const endpoint=$('endpoint').value.trim().replace(/\/$/,'');
   const response=await fetch(endpoint+'/game-info',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title,platform,region})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok||!payload.ok)throw new Error(payload.error||'Ricerca web non riuscita.');
@@ -66,7 +66,7 @@ function renderCoverResearch(){
 async function researchCover(title,platform){
  onlineCover=null;coverResearchTitle=title;renderCoverResearch();
  try{
-  const endpoint=$('endpoint').value.trim().replace(/\\/$/,'');
+  const endpoint=$('endpoint').value.trim().replace(/\/$/,'');
   const response=await fetch(endpoint+'/game-cover',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title,platform})});
   const payload=await response.json().catch(()=>({}));
   if(response.ok&&payload.ok&&payload.found)onlineCover=payload;
