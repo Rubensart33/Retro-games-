@@ -529,7 +529,7 @@ function applyVerifiedGamePrices(games){
  const revision="2026-12-15-market-v1";
  const roundHalf=v=>Math.round(Number(v)*2)/2;
  for(const g of games){
-  const key=String(g.title||"").replace(/\\s*\\(copia\\s*\\d+\\)$/i,"").trim();
+  const key=String(g.title||"").replace(/\s*\(copia\s*\d+\)$/i,"").trim();
   if(g.priceRevision===revision)continue;
   if(g.title==="Max Payne 2: The Fall of Max Payne"&&g.platform!=="PlayStation 2"){
    delete g.marketPotential;delete g.priceLoose;delete g.priceCase;delete g.priceCIB;delete g.priceNew;delete g.priceSource;delete g.priceConfidence;delete g.priceCheckedAt;
@@ -545,9 +545,12 @@ function applyVerifiedGamePrices(games){
    g.priceSource=m.source;g.priceConfidence=m.confidence;
   }else if(Number(g.marketPotential)>0){
    if(String(g.priceSource||"").includes("Full Set PS2 PAL")){
-    g.priceCIB=Number(g.marketPotential);
+    const previousCib=Number(g.priceCIB||0);
+    const base=Number(g.marketPotential);
+    g.marketPotential=previousCib>0?Math.round(((base+previousCib)/2)*100)/100:base;
+    g.priceCIB=g.marketPotential;
     g.priceConfidence="Bassa";
-    g.priceSource=String(g.priceSource)+" · budget medio eBay indicativo, non vendita conclusa; verificare condizione e completezza.";
+    g.priceSource=String(g.priceSource)+" · media prudenziale con eventuale valore CIB precedente; budget eBay indicativo, non sempre vendita conclusa.";
    }else if(g.priceCIB==null||g.priceCIB===""){
     g.priceCIB=Number(g.marketPotential);
    }
