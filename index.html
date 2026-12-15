@@ -300,6 +300,160 @@ function applyLocalGameDescriptions(games){
   if(info){for(const [key,value] of Object.entries(info)){if(value!==undefined&&value!==null&&value!=='')g[key]=value;}}
  }
 }
+const VERIFIED_GAME_METADATA={
+  "RC Revenge Pro": {
+    "year": "2000",
+    "releaseDate": "2001-01-10",
+    "developer": "Acclaim Studios Cheltenham",
+    "publisher": "Acclaim Entertainment",
+    "genres": [
+      "Corse",
+      "Arcade"
+    ],
+    "players": "1–2 giocatori locali",
+    "classification": "Everyone (ESRB)",
+    "classificationSystem": "ESRB",
+    "source": "https://www.mobygames.com/game/9732/rc-revenge-pro/"
+  },
+  "Conflict: Desert Storm II": {
+    "year": "2003",
+    "releaseDate": "2003-09-19",
+    "developer": "Pivotal Games",
+    "publisher": "SCi Games (PAL)",
+    "genres": [
+      "Sparatutto tattico",
+      "Azione"
+    ],
+    "players": "1–2 giocatori locali",
+    "classification": "16+",
+    "classificationSystem": "PEGI",
+    "source": "https://gamefaqs.gamespot.com/ps2/914884-conflict-desert-storm-ii-back-to-baghdad/data"
+  },
+  "Ghost Recon: Jungle Storm": {
+    "year": "2004",
+    "releaseDate": "2004-03-12",
+    "developer": "Red Storm Entertainment",
+    "publisher": "Ubisoft",
+    "genres": [
+      "Sparatutto tattico",
+      "Azione"
+    ],
+    "players": "1–2 locali; fino a 8 online",
+    "classification": "16+",
+    "classificationSystem": "PEGI",
+    "source": "https://gamefaqs.gamespot.com/ps2/918798-tom-clancys-ghost-recon-jungle-storm/data"
+  },
+  "Naruto: Ultimate Ninja": {
+    "year": "2003",
+    "releaseDate": "2006-06-26",
+    "developer": "CyberConnect2",
+    "publisher": "Bandai (JP) / Namco Bandai Games (US)",
+    "genres": [
+      "Picchiaduro",
+      "Azione"
+    ],
+    "players": "1–2 giocatori locali",
+    "classification": "Teen (ESRB)",
+    "classificationSystem": "ESRB",
+    "source": "https://gamefaqs.gamespot.com/ps2/918651-naruto-ultimate-ninja/data"
+  },
+  "Brothers in Arms: Earned in Blood": {
+    "year": "2005",
+    "releaseDate": "2005-10-28",
+    "developer": "Gearbox Software",
+    "publisher": "Ubisoft",
+    "genres": [
+      "Sparatutto in prima persona",
+      "Tattico"
+    ],
+    "players": "1–2 locali; fino a 4 online (secondo edizione)",
+    "classification": "16+",
+    "classificationSystem": "PEGI",
+    "source": "https://gamefaqs.gamespot.com/ps2/926942-brothers-in-arms-earned-in-blood/data"
+  },
+  "WWE SmackDown! vs. Raw": {
+    "year": "2004",
+    "releaseDate": "2004-11-12",
+    "developer": "Yuke's",
+    "publisher": "THQ",
+    "genres": [
+      "Sport",
+      "Wrestling"
+    ],
+    "players": "1–6 giocatori locali",
+    "classification": "Teen (ESRB)",
+    "classificationSystem": "ESRB",
+    "source": "https://www.mobygames.com/game/19209/wwe-smackdown-vs-raw/"
+  },
+  "Gunbird: Special Edition": {
+    "year": "2004",
+    "releaseDate": "2005-03-18",
+    "developer": "Psikyo",
+    "publisher": "Empire Interactive",
+    "genres": [
+      "Raccolta",
+      "Sparatutto arcade"
+    ],
+    "players": "1–2 giocatori locali",
+    "classification": "7+",
+    "classificationSystem": "PEGI",
+    "source": "https://gamefaqs.gamespot.com/ps2/919628-gunbird-special-edition/data"
+  },
+  "Pro Evolution Soccer 2010": {
+    "year": "2009",
+    "releaseDate": "2009-11-06",
+    "developer": "Konami",
+    "publisher": "Konami",
+    "genres": [
+      "Sport",
+      "Calcio",
+      "Simulazione"
+    ],
+    "players": "1–2 locali; multiplayer online segnalato per alcune versioni",
+    "classification": "3+",
+    "classificationSystem": "PEGI",
+    "source": "https://gamefaqs.gamespot.com/ps2/959294-pro-evolution-soccer-2010/data"
+  },
+  "Call of Duty: World at War – Final Fronts": {
+    "year": "2008",
+    "releaseDate": "2008-11-14",
+    "developer": "Rebellion Developments",
+    "publisher": "Activision",
+    "genres": [
+      "Sparatutto in prima persona",
+      "Azione"
+    ],
+    "players": "1 giocatore",
+    "classification": "16+",
+    "classificationSystem": "PEGI",
+    "source": "https://gamefaqs.gamespot.com/ps2/954392-call-of-duty-world-at-war-final-fronts/data"
+  },
+  "X-Treme Quads": {
+    "year": "2005",
+    "releaseDate": "2005-04-08",
+    "developer": "Mere Mortals",
+    "publisher": "Phoenix Games",
+    "genres": [
+      "Corse",
+      "Simulazione"
+    ],
+    "players": "1 giocatore",
+    "classification": "3+",
+    "classificationSystem": "PEGI",
+    "source": "https://gamefaqs.gamespot.com/ps2/958166-x-treme-quads/data"
+  }
+};
+function applyVerifiedGameMetadata(games){
+ for(const g of games){
+  const key=String(g.title||'').replace(/\\s*\\(copia\\s*\\d+\\)$/i,'');
+  const m=VERIFIED_GAME_METADATA[key];
+  if(!m)continue;
+  for(const field of ['year','releaseDate','developer','publisher','genres','players','classification','classificationSystem','source']){
+   if(m[field]!==undefined && (!g[field] || (Array.isArray(g[field])&&!g[field].length)))g[field]=m[field];
+  }
+  if(!g.esrb && m.classificationSystem==='ESRB')g.esrb=m.classification;
+ }
+}
 function applyMetadata(g,meta){if(!meta)return;g.description=g.description||meta.overview||'';g.year=g.year||(meta.date?String(meta.date).slice(0,4):'');g.releaseDate=g.releaseDate||meta.date||'';g.developer=g.developer||meta.developer||'';g.publisher=g.publisher||meta.publisher||'';g.genres=g.genres&&g.genres.length?g.genres:(Array.isArray(meta.genres)?meta.genres:[]);g.players=g.players||meta.players||'';g.esrb=g.esrb||meta.esrb||'';g.lbRating=g.lbRating||meta.rating||'';g.lbVotes=g.lbVotes||meta.votes||''}
 function catalogCompleteness(g){const fields=[g.cover,g.description,g.year,g.developer,g.publisher,(g.genres||[]).length,g.players];return fields.filter(Boolean).length;}let activeCatalogCategory='Tutti';
 function categoryForGame(g){const t=(g.title||'').toLowerCase();
@@ -319,7 +473,7 @@ function renderCatalog(){const q=($('catalogSearch')?.value||'').toLowerCase();c
 function populateGenres(){const sel=$('catalogGenre');if(!sel)return;const chosen=sel.value;const genres=[...new Set(data.flatMap(g=>g.genres||[]))].sort();sel.innerHTML='<option value="">Tutti i generi</option>'+genres.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join('');sel.value=chosen;}
 function renderPrices(){const q=($('priceSearch')?.value||'').toLowerCase();const games=data.filter(g=>(g.title+' '+(g.genres||[]).join(' ')).toLowerCase().includes(q));$('priceRows').innerHTML=games.map(g=>'<tr><td><b>'+esc(g.title)+'</b><br><span class="muted">'+esc(g.platform)+'</span></td><td>'+esc((g.genres||[]).join(', ')||'—')+'</td><td>'+priceCell(g.priceLoose)+'</td><td>'+priceCell(g.priceCase)+'</td><td>'+priceCell(g.priceCIB)+'</td><td>'+priceCell(g.priceNew)+'</td><td>'+(g.priceCheckedAt?esc(g.priceCheckedAt):'Da verificare')+'<br><button onclick="openGame(\''+g.id+'\')">Aggiorna</button></td></tr>').join('')}
 function priceCell(v){return v!=null&&v!==''?euro(v):'—'}
-async function initCatalog(){const ps2=data.filter(g=>g.platform==='PlayStation 2');applyLocalGameDescriptions(ps2);localStorage.setItem(KEY,JSON.stringify(data));
+async function initCatalog(){const ps2=data.filter(g=>g.platform==='PlayStation 2');applyLocalGameDescriptions(ps2);applyVerifiedGameMetadata(ps2);localStorage.setItem(KEY,JSON.stringify(data));
 const firstCoverOverrides={
 'RC Revenge Pro':'https://retrospillkongen.no/cdn/shop/files/MG_7988.webp?v=1727001527&width=1200',
 'Conflict: Desert Storm II':'https://down-my.img.susercontent.com/file/my-11134207-7r990-lpdltgp880xke5',
@@ -409,7 +563,7 @@ firstCoverOverrides["EyeToy: Play"]='https://images.launchbox-app.com/r2_f0c7aaf
 for(const g of ps2){if(firstCoverOverrides[g.title]){g.cover=firstCoverOverrides[g.title];g.coverSource='LaunchBox';g.coverRegion='PAL';}}localStorage.setItem(KEY,JSON.stringify(data));render();
 $('catalogStatus').textContent='Recupero copertine e schede per '+ps2.length+' giochi PS2…';const buckets=[...new Set(ps2.map(g=>{const k=titleKey(aliases[cleanTitle(g.title)]||cleanTitle(g.title));return k[0]||'0'}))];let matched=0,detailCount=0;for(let i=0;i<buckets.length;i++){const b=buckets[i];const [covers,details]=await Promise.all([lbJson('covers',b),lbJson('details',b)]);for(const g of ps2){const key=titleKey(aliases[cleanTitle(g.title)]||cleanTitle(g.title));if((key[0]||'0')!==b)continue;const rec=findCover(g,covers);if(rec){const picked=coverPick(rec);g.lbId=rec[0];g.lbTitle=rec[1];if(!firstCoverOverrides[g.title]){g.cover=coverFor(rec)||g.cover||'';g.coverRegion=picked?.[0]||'';g.coverSource='LaunchBox';}if(g.cover)matched++}if(g.lbId&&details[String(g.lbId)]){applyMetadata(g,details[String(g.lbId)]);detailCount++}}$('catalogStatus').textContent='Archivio PS2: '+(i+1)+'/'+buckets.length+' gruppi consultati…'}localStorage.setItem(KEY,JSON.stringify(data));populateGenres();render();renderPrices();$('catalogStatus').textContent='Copertine trovate: '+matched+' · Schede informative: '+detailCount+' su '+ps2.length+' giochi PS2. I dati mancanti sono indicati come da verificare.'}
 function priceLinks(g){const q=encodeURIComponent(cleanTitle(g.title));return '<div class="price-links"><a href="https://www.pricecharting.com/search-products?type=prices&q='+q+'" target="_blank" rel="noopener">Cerca su PriceCharting ↗</a><a href="https://www.prixretro.com/en/playstation-2/jeux" target="_blank" rel="noopener">Guida prezzi PAL ↗</a></div>'}
-window.openGame=async id=>{const g=data.find(x=>x.id===id);if(!g)return;$('gameModal').classList.add('open');$('gameDetail').innerHTML='<button class="btn" onclick="closeGame()">✕ Chiudi</button><p>Caricamento scheda…</p>';if(g.platform==='PlayStation 2'&&g.lbId){const k=titleKey(aliases[cleanTitle(g.title)]||cleanTitle(g.title));const db=await lbJson('details',k[0]||'0');applyMetadata(g,db[String(g.lbId)]);localStorage.setItem(KEY,JSON.stringify(data))}$('gameDetail').innerHTML='<button class="btn" onclick="closeGame()">✕ Chiudi</button>'+(g.cover?'<img src="'+esc(g.cover)+'" alt="'+esc(g.title)+'">':'')+'<h2>'+esc(g.title)+'</h2><div class="detail-meta">'+esc(g.platform)+' · '+esc(g.year||'Anno da verificare')+' · '+esc((g.genres||[]).join(', ')||'Genere da verificare')+'</div><p>'+esc(g.description||'Descrizione non disponibile nell’archivio consultato.')+'</p><div class="detail-meta">Data pubblicazione: '+esc(g.releaseDate||'—')+'<br>Sviluppatore: '+esc(g.developer||'—')+'<br>Editore: '+esc(g.publisher||'—')+'<br>Giocatori: '+esc(g.players||'—')+'<br>Classificazione: '+esc(g.esrb||'—')+'<br>Valutazione database: '+esc(g.lbRating||'—')+' ('+esc(g.lbVotes||'—')+' voti)<br>Regione copertina: '+esc(g.coverRegion||'—')+'</div><h3>Modifica scheda locale</h3><div class="price-fields"><label>Anno<input id="gYear" value="'+esc(g.year||'')+'"></label><label>Sviluppatore<input id="gDeveloper" value="'+esc(g.developer||'')+'"></label><label>Editore<input id="gPublisher" value="'+esc(g.publisher||'')+'"></label></div><label>Generi (separati da virgola)<input id="gGenres" value="'+esc((g.genres||[]).join(', '))+'"></label><label>Descrizione<textarea id="gDescription" rows="4">'+esc(g.description||'')+'</textarea></label><div class="price-fields"><label>Giocatori<input id="gPlayers" value="'+esc(g.players||'')+'"></label><label>Classificazione<input id="gEsrb" value="'+esc(g.esrb||'')+'"></label><label>Data uscita<input id="gReleaseDate" value="'+esc(g.releaseDate||'')+'"></label></div><button class="btn primary" onclick="saveGameMetadata(\''+g.id+'\')">Salva scheda</button><p><b>Il tuo inventario</b><br>Acquisto: '+euro(g.cost)+' · Prezzo annuncio: '+(g.ask?euro(g.ask):'da definire')+' · Quantità: '+esc(g.qty)+'<br>Valore guida completo: '+(g.marketPotential?euro(g.marketPotential):'non verificato')+' · Margine lordo teorico: '+(g.ask?euro(g.ask-Number(g.cost||0)):'da calcolare')+'<br>Riferimento: '+esc(g.priceConfidence||'non verificato')+'</p>'+(g.priceSource?'<p class="note">Fonte valutazione: '+esc(g.priceSource)+'</p>':'')+'<h3>Prezzi di riferimento (€)</h3><p class="note">Registra prezzi osservati su vendite concluse, distinguendo: solo disco; disco + custodia originale senza manuale; completo di custodia e manuale (CIB); sigillato. Non confondere gli annunci attivi con i prezzi realmente realizzati.</p>'+priceLinks(g)+'<div class="price-fields"><label>Solo disco<input id="pLoose" oninput="updateGradeEstimate()" type="number" min="0" step=".01" value="'+esc(g.priceLoose??'')+'" placeholder="€"></label><label>Custodia, no manuale<input id="pCase" oninput="updateGradeEstimate()" type="number" min="0" step=".01" value="'+esc(g.priceCase??'')+'" placeholder="€"></label><label>Completo (CIB)<input id="pCIB" oninput="updateGradeEstimate()" type="number" min="0" step=".01" value="'+esc(g.priceCIB??'')+'" placeholder="€"></label><label>Sigillato<input id="pNew" type="number" min="0" step=".01" value="'+esc(g.priceNew??'')+'" placeholder="€"></label></div><h3>Stima in base alle condizioni</h3><p class="note">Scegli confezione e grado del disco. Coefficienti iniziali: A+ 115%, A 108%, B 100%, C 82%, D 55%, non testato 70%. Sono regole orientative modificabili, non quotazioni ufficiali. Il sigillato non riceve correzioni sul disco.</p><div class="price-fields"><label>Confezione<select id="pPackage" onchange="updateGradeEstimate()"><option value="loose">Solo disco</option><option value="case">Custodia senza manuale</option><option value="cib">Completo con manuale</option><option value="new">Sigillato</option></select></label><label>Grado disco<select id="pGrade" onchange="updateGradeEstimate()"><option value="A+">A+ · impeccabile, testato</option><option value="A">A · ottimo, microsegni</option><option value="B" selected>B · buono, segni leggeri</option><option value="C">C · graffi visibili, testato</option><option value="D">D · molto usurato, funzionante</option><option value="NT">NT · non testato</option></select></label><label>Prezzo stimato<input id="pEstimate" readonly value="Inserisci un prezzo base"></label></div><label>Fonte / riferimento verificato<input id="pSource" value="'+esc(g.priceSource||'')+'" placeholder="es. PrixRetro, PriceCharting PAL, venduti eBay"></label><label>Data verifica<input id="pDate" type="date" value="'+esc(g.priceCheckedAt||'')+'"></label><button class="btn primary" onclick="saveGamePrices(\''+g.id+'\')">Salva prezzi</button> <button class="btn" onclick="editItem(\''+g.id+'\');closeGame()">Modifica inventario</button>';};
+window.openGame=async id=>{const g=data.find(x=>x.id===id);if(!g)return;$('gameModal').classList.add('open');$('gameDetail').innerHTML='<button class="btn" onclick="closeGame()">✕ Chiudi</button><p>Caricamento scheda…</p>';if(g.platform==='PlayStation 2'&&g.lbId){const k=titleKey(aliases[cleanTitle(g.title)]||cleanTitle(g.title));const db=await lbJson('details',k[0]||'0');applyMetadata(g,db[String(g.lbId)]);localStorage.setItem(KEY,JSON.stringify(data))}$('gameDetail').innerHTML='<button class="btn" onclick="closeGame()">✕ Chiudi</button>'+(g.cover?'<img src="'+esc(g.cover)+'" alt="'+esc(g.title)+'">':'')+'<h2>'+esc(g.title)+'</h2><div class="detail-meta">'+esc(g.platform)+' · '+esc(g.year||'Anno da verificare')+' · '+esc((g.genres||[]).join(', ')||'Genere da verificare')+'</div><p>'+esc(g.description||'Descrizione non disponibile nell’archivio consultato.')+'</p><div class="detail-meta">Data pubblicazione: '+esc(g.releaseDate||'—')+'<br>Sviluppatore: '+esc(g.developer||'—')+'<br>Editore: '+esc(g.publisher||'—')+'<br>Giocatori: '+esc(g.players||'—')+'<br>Classificazione: '+esc(g.esrb||'—')+'<br>Valutazione database: '+esc(g.lbRating||'—')+' ('+esc(g.lbVotes||'—')+' voti)<br>Regione copertina: '+esc(g.coverRegion||'—')+'</div><h3>Modifica scheda locale</h3><div class="price-fields"><label>Anno<input id="gYear" value="'+esc(g.year||'')+'"></label><label>Sviluppatore<input id="gDeveloper" value="'+esc(g.developer||'')+'"></label><label>Editore<input id="gPublisher" value="'+esc(g.publisher||'')+'"></label></div><label>Generi (separati da virgola)<input id="gGenres" value="'+esc((g.genres||[]).join(', '))+'"></label><label>Descrizione<textarea id="gDescription" rows="4">'+esc(g.description||'')+'</textarea></label><div class="price-fields"><label>Giocatori<input id="gPlayers" value="'+esc(g.players||'')+'"></label><label>Classificazione<input id="gEsrb" value="'+esc(g.classification||g.esrb||'')+'"></label><label>Data uscita<input id="gReleaseDate" value="'+esc(g.releaseDate||'')+'"></label></div><button class="btn primary" onclick="saveGameMetadata(\''+g.id+'\')">Salva scheda</button><p><b>Il tuo inventario</b><br>Acquisto: '+euro(g.cost)+' · Prezzo annuncio: '+(g.ask?euro(g.ask):'da definire')+' · Quantità: '+esc(g.qty)+'<br>Valore guida completo: '+(g.marketPotential?euro(g.marketPotential):'non verificato')+' · Margine lordo teorico: '+(g.ask?euro(g.ask-Number(g.cost||0)):'da calcolare')+'<br>Riferimento: '+esc(g.priceConfidence||'non verificato')+'</p>'+(g.priceSource?'<p class="note">Fonte valutazione: '+esc(g.priceSource)+'</p>':'')+'<h3>Prezzi di riferimento (€)</h3><p class="note">Registra prezzi osservati su vendite concluse, distinguendo: solo disco; disco + custodia originale senza manuale; completo di custodia e manuale (CIB); sigillato. Non confondere gli annunci attivi con i prezzi realmente realizzati.</p>'+priceLinks(g)+'<div class="price-fields"><label>Solo disco<input id="pLoose" oninput="updateGradeEstimate()" type="number" min="0" step=".01" value="'+esc(g.priceLoose??'')+'" placeholder="€"></label><label>Custodia, no manuale<input id="pCase" oninput="updateGradeEstimate()" type="number" min="0" step=".01" value="'+esc(g.priceCase??'')+'" placeholder="€"></label><label>Completo (CIB)<input id="pCIB" oninput="updateGradeEstimate()" type="number" min="0" step=".01" value="'+esc(g.priceCIB??'')+'" placeholder="€"></label><label>Sigillato<input id="pNew" type="number" min="0" step=".01" value="'+esc(g.priceNew??'')+'" placeholder="€"></label></div><h3>Stima in base alle condizioni</h3><p class="note">Scegli confezione e grado del disco. Coefficienti iniziali: A+ 115%, A 108%, B 100%, C 82%, D 55%, non testato 70%. Sono regole orientative modificabili, non quotazioni ufficiali. Il sigillato non riceve correzioni sul disco.</p><div class="price-fields"><label>Confezione<select id="pPackage" onchange="updateGradeEstimate()"><option value="loose">Solo disco</option><option value="case">Custodia senza manuale</option><option value="cib">Completo con manuale</option><option value="new">Sigillato</option></select></label><label>Grado disco<select id="pGrade" onchange="updateGradeEstimate()"><option value="A+">A+ · impeccabile, testato</option><option value="A">A · ottimo, microsegni</option><option value="B" selected>B · buono, segni leggeri</option><option value="C">C · graffi visibili, testato</option><option value="D">D · molto usurato, funzionante</option><option value="NT">NT · non testato</option></select></label><label>Prezzo stimato<input id="pEstimate" readonly value="Inserisci un prezzo base"></label></div><label>Fonte / riferimento verificato<input id="pSource" value="'+esc(g.priceSource||'')+'" placeholder="es. PrixRetro, PriceCharting PAL, venduti eBay"></label><label>Data verifica<input id="pDate" type="date" value="'+esc(g.priceCheckedAt||'')+'"></label><button class="btn primary" onclick="saveGamePrices(\''+g.id+'\')">Salva prezzi</button> <button class="btn" onclick="editItem(\''+g.id+'\');closeGame()">Modifica inventario</button>';};
 window.saveGameMetadata=id=>{const g=data.find(x=>x.id===id);if(!g)return;g.year=$('gYear').value.trim();g.developer=$('gDeveloper').value.trim();g.publisher=$('gPublisher').value.trim();g.genres=$('gGenres').value.split(',').map(x=>x.trim()).filter(Boolean);g.description=$('gDescription').value.trim();g.players=$('gPlayers').value.trim();g.esrb=$('gEsrb').value.trim();g.releaseDate=$('gReleaseDate').value.trim();save();populateGenres();renderPrices();openGame(id)};
 window.saveGamePrices=id=>{const g=data.find(x=>x.id===id);if(!g)return;g.priceLoose=$('pLoose').value===''?'':Number($('pLoose').value);g.priceCase=$('pCase').value===''?'':Number($('pCase').value);g.priceCIB=$('pCIB').value===''?'':Number($('pCIB').value);g.priceNew=$('pNew').value===''?'':Number($('pNew').value);g.priceSource=$('pSource').value.trim();g.priceCheckedAt=$('pDate').value;save();renderPrices();openGame(id)};
 const gradeFactors={'A+':1.15,'A':1.08,'B':1,'C':0.82,'D':0.55,'NT':0.70};
