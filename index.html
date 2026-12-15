@@ -62,11 +62,14 @@ header .brand-wordmark{filter:drop-shadow(2px 2px 0 #07152f) drop-shadow(0 0 7px
 <p class="note">Tieni la copertina dritta, ben illuminata e leggibile.</p>
 <button class="btn primary" type="button" id="scannerCamera" style="width:100%;margin-top:12px">📸 Apri fotocamera</button>
 <input id="scannerPhoto" type="file" accept="image/*" capture="environment" class="hidden">
+<div style="margin-top:14px;text-align:left"><label for="scannerEndpoint">Indirizzo server AI (da configurare dopo la pubblicazione)</label><input id="scannerEndpoint" type="url" placeholder="https://nome-worker.nome-account.workers.dev" autocomplete="url"><p class="note">L'indirizzo viene salvato solo su questo dispositivo. Non inserire qui chiavi API o password.</p></div>
+<button class="btn primary" type="button" id="scannerAnalyze" style="width:100%;margin-top:12px" disabled>✨ Analizza copertina con AI</button>
 </div>
 <div id="scannerPreviewWrap" class="hidden" style="border:1px solid var(--line);border-radius:14px;padding:12px">
 <img id="scannerPreview" alt="Foto del gioco da analizzare" style="display:block;width:100%;max-height:420px;object-fit:contain;border-radius:10px">
 <div class="gridform" style="margin-top:12px"><div><label>Titolo riconosciuto / da correggere</label><input id="scannerTitle" placeholder="Nome del gioco"></div>
 <div><label>Condizione visibile</label><select id="scannerCondition"><option>Da verificare</option><option>Completo</option><option>Senza manuale</option><option>Solo disco</option><option>Da testare</option><option>Difettoso</option></select></div></div>
+<div id="scannerAiDetails" class="note" style="margin:12px 0"></div>
 <p class="note">La foto viene mostrata qui per il controllo. Non viene ancora salvata nel catalogo.</p>
 <button class="btn primary" type="button" id="scannerUse" style="width:100%">Usa i dati nella scheda articolo</button></div>
 <p id="scannerStatus" class="note" role="status" aria-live="polite">Pronto per acquisire una foto.</p></div></section>
@@ -786,12 +789,44 @@ window.saveGameMetadata=id=>{const g=data.find(x=>x.id===id);if(!g)return;g.year
 window.saveGamePrices=id=>{const g=data.find(x=>x.id===id);if(!g)return;g.priceLoose=$('pLoose').value===''?'':Number($('pLoose').value);g.priceCase=$('pCase').value===''?'':Number($('pCase').value);g.priceCIB=$('pCIB').value===''?'':Number($('pCIB').value);g.priceNew=$('pNew').value===''?'':Number($('pNew').value);g.priceSource=$('pSource').value.trim();g.priceCheckedAt=$('pDate').value;save();renderPrices();openGame(id)};
 const gradeFactors={'A+':1.15,'A':1.08,'B':1,'C':0.82,'D':0.55,'NT':0.70};
 window.updateGradeEstimate=()=>{const pkg=$('pPackage')?.value||'loose';const grade=$('pGrade')?.value||'B';const field={loose:'pLoose',case:'pCase',cib:'pCIB',new:'pNew'}[pkg];const base=Number($(field)?.value);const out=$('pEstimate');if(!out)return;if(!$(field)?.value||!Number.isFinite(base)||base<=0){out.value='Inserisci un prezzo base';return;}if(pkg==='new'){out.value=euro(base)+' · sigillato';return;}out.value=euro(base*gradeFactors[grade])+' · coefficiente '+Math.round(gradeFactors[grade]*100)+'%';};
+const scannerEndpointKey='rgm_ai_scanner_endpoint_v1';
+$('scannerEndpoint').value=localStorage.getItem(scannerEndpointKey)||'';
+$('scannerEndpoint').addEventListener('change',()=>localStorage.setItem(scannerEndpointKey,$('scannerEndpoint').value.trim().replace(/\/$/,'')));
 $('scannerCamera').onclick=()=> $('scannerPhoto').click();
 $('scannerPhoto').addEventListener('change',e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
  if(!file.type.startsWith('image/')){$('scannerStatus').textContent='Seleziona una fotografia valida.';return;}
- const reader=new FileReader();reader.onload=()=>{$('scannerPreview').src=reader.result;$('scannerPreviewWrap').classList.remove('hidden');$('scannerStatus').textContent='Foto acquisita. Controlla l’immagine e inserisci o correggi il titolo.';};reader.readAsDataURL(file);
+ if(file.size>7*1024*1024){$('scannerStatus').textContent='La foto supera 7 MB. Riduci la dimensione e riprova.';return;}
+ const reader=new FileReader();reader.onload=()=>{$('scannerPreview').src=reader.result;$('scannerPreviewWrap').classList.remove('hidden');$('scannerAnalyze').disabled=false;$('scannerAiDetails').textContent='';$('scannerStatus').textContent='Foto acquisita. Premi “Analizza copertina con AI” quando il server sarà configurato.';};reader.readAsDataURL(file);
 });
+$('scannerAnalyze').onclick=async()=>{
+ const endpoint=$('scannerEndpoint').value.trim().replace(/\/$/,'');
+ if(!endpoint){$('scannerStatus').textContent='Il server AI non è ancora pubblicato. L’indirizzo comparirà dopo la configurazione Cloudflare.';return;}
+ const imageData=$('scannerPreview').src;
+ if(!imageData.startsWith('data:image/')){$('scannerStatus').textContent='Prima acquisisci una fotografia.';return;}
+ const btn=$('scannerAnalyze');btn.disabled=true;btn.textContent='⏳ Analisi in corso…';$('scannerStatus').textContent='Sto analizzando la copertina…';
+ try{
+  const response=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imageData})});
+  const payload=await response.json();
+  if(!response.ok||!payload.ok)throw new Error(payload.error||'Il server AI non ha completato l’analisi.');
+  const result=payload.result||{};
+  $('scannerTitle').value=result.title&&result.title!=='Non identificato'?result.title:'';
+  if(result.platform==='PlayStation 2')$('platform').value='PlayStation 2';
+  const details=[
+   'Piattaforma: '+(result.platform||'Non determinata'),
+   'Regione: '+(result.region||'Non leggibile'),
+   'Lingua: '+(result.language||'Non leggibile'),
+   'Codice prodotto: '+(result.product_code||'Non leggibile'),
+   'Edizione: '+(result.edition||'Non determinata'),
+   'Attendibilità: '+Math.round(Math.max(0,Math.min(1,Number(result.confidence)||0))*100)+'%',
+   ...(Array.isArray(result.observations)?result.observations:[]).map(x=>'• '+x),
+   ...(result.needs_disc_photo?['Serve una foto separata del disco per controllarne la superficie.']:[])
+  ];
+  $('scannerAiDetails').textContent=details.join('\n');
+  $('scannerStatus').textContent='Analisi completata. Controlla i dati riconosciuti prima di trasferirli nella scheda.';
+ }catch(error){$('scannerStatus').textContent='Analisi non riuscita: '+error.message;}
+ finally{btn.disabled=false;btn.textContent='✨ Analizza copertina con AI';}
+};
 $('scannerUse').onclick=()=>{
  const title=$('scannerTitle').value.trim();if(!title){$('scannerStatus').textContent='Inserisci il titolo del gioco prima di continuare.';return;}
  tab('add');$('title').value=title;$('platform').value='PlayStation 2';$('condition').value=$('scannerCondition').value;
