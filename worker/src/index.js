@@ -64,6 +64,28 @@ export default {
       const normalize=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
       const base=title.replace(/\\s*\\((?:special|limited|collector'?s|deluxe).*?\\)/ig,"").trim();
       const queries=[base+" "+platform,base];
+      const platformSlugs={"PlayStation 2":"sony-playstation-2","PlayStation 3":"sony-playstation-3","PlayStation 4":"sony-playstation-4","PlayStation 5":"sony-playstation-5","Xbox":"microsoft-xbox","Xbox 360":"microsoft-xbox-360","Xbox One":"microsoft-xbox-one","Nintendo Switch":"nintendo-switch","GameCube":"nintendo-gamecube","Wii":"nintendo-wii","PC":"windows"};
+      const slug=platformSlugs[platform];
+      if(slug){
+        try{
+          const key=normalize(base).replace(/[^a-z0-9]/g,"");
+          const bucket=key[0]||"0";
+          const archiveUrl="https://raw.githubusercontent.com/Denarmo/launchbox-covers/main/data/covers/"+slug+"/"+bucket+".json";
+          const archiveResponse=await fetch(archiveUrl);
+          if(archiveResponse.ok){
+            const archive=await archiveResponse.json();
+            const match=archive[key]||Object.entries(archive).find(([name])=>normalize(name).replace(/[^a-z0-9]/g,"")===key)?.[1];
+            if(match&&Array.isArray(match[2])&&match[2].length){
+              const images=match[2];
+              const chosen=images.find(x=>x[0]==="Italy")||images.find(x=>x[0]==="Europe")||images.find(x=>x[0]==="World")||images.find(x=>x[0]==="United Kingdom")||images[0];
+              if(chosen?.[1]){
+                const imageUrl="https://images.launchbox-app.com/"+chosen[1];
+                return json({ok:true,found:true,title:match[1]||base,imageUrl,source:"LaunchBox · copertina "+(chosen[0]||"archivio"),sourceUrl:"https://gamesdb.launchbox-app.com/",region:chosen[0]||"",checkedAt:new Date().toISOString()});
+              }
+            }
+          }
+        }catch(error){/* Continua con la ricerca immagini Wikipedia come ripiego. */}
+      }
       for(const lang of ["en","it"]){
         for(const query of queries){
           try{
