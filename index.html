@@ -64,7 +64,7 @@ header .brand-wordmark{filter:drop-shadow(2px 2px 0 #07152f) drop-shadow(0 0 7px
 <p class="note">Tieni la copertina dritta, ben illuminata e leggibile.</p>
 <button class="btn primary" type="button" id="scannerCamera" style="width:100%;margin-top:12px">📸 Apri fotocamera</button>
 <input id="scannerPhoto" type="file" accept="image/*" capture="environment" class="hidden">
-<div style="margin-top:14px;text-align:left"><label for="scannerEndpoint">Indirizzo server AI (da configurare dopo la pubblicazione)</label><input id="scannerEndpoint" type="url" placeholder="https://nome-worker.nome-account.workers.dev" autocomplete="url"><p class="note">L'indirizzo viene salvato solo su questo dispositivo. Non inserire qui chiavi API o password.</p></div>
+<div style="margin-top:14px;text-align:left"><label for="scannerEndpoint">Indirizzo Worker Cloudflare (già creato; backend da completare)</label><input id="scannerEndpoint" type="url" placeholder="https://nome-worker.nome-account.workers.dev" autocomplete="url"><p class="note">L'indirizzo viene salvato solo su questo dispositivo. Non inserire qui chiavi API o password.</p></div>
 <button class="btn primary" type="button" id="scannerAnalyze" style="width:100%;margin-top:12px" disabled>✨ Analizza copertina con AI</button>
 </div>
 <div id="scannerPreviewWrap" class="hidden" style="border:1px solid var(--line);border-radius:14px;padding:12px">
@@ -793,7 +793,7 @@ window.saveGamePrices=id=>{const g=data.find(x=>x.id===id);if(!g)return;g.priceL
 const gradeFactors={'A+':1.15,'A':1.08,'B':1,'C':0.82,'D':0.55,'NT':0.70};
 window.updateGradeEstimate=()=>{const pkg=$('pPackage')?.value||'loose';const grade=$('pGrade')?.value||'B';const field={loose:'pLoose',case:'pCase',cib:'pCIB',new:'pNew'}[pkg];const base=Number($(field)?.value);const out=$('pEstimate');if(!out)return;if(!$(field)?.value||!Number.isFinite(base)||base<=0){out.value='Inserisci un prezzo base';return;}if(pkg==='new'){out.value=euro(base)+' · sigillato';return;}out.value=euro(base*gradeFactors[grade])+' · coefficiente '+Math.round(gradeFactors[grade]*100)+'%';};
 const scannerEndpointKey='rgm_ai_scanner_endpoint_v1';
-$('scannerEndpoint').value=localStorage.getItem(scannerEndpointKey)||'';
+$('scannerEndpoint').value=localStorage.getItem(scannerEndpointKey)||'https://retro-game-market-ai.rubini-marco96.workers.dev';
 $('scannerEndpoint').addEventListener('change',()=>localStorage.setItem(scannerEndpointKey,$('scannerEndpoint').value.trim().replace(/\/$/,'')));
 $('scannerCamera').onclick=()=> $('scannerPhoto').click();
 $('scannerPhoto').addEventListener('change',e=>{
