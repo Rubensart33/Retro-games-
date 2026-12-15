@@ -1,34 +1,28 @@
 const ALLOWED_ORIGIN = "https://rubensart33.github.io";
 const MAX_IMAGE_CHARS = 10 * 1024 * 1024;
-
-const resultSchema = {
-  type: "object",
-  additionalProperties: false,
+const RESULT_SCHEMA = {
+  type: "OBJECT",
   properties: {
-    title: { type: "string" },
-    platform: { type: "string", enum: ["PlayStation 2", "Non determinata"] },
-    region: { type: "string" },
-    language: { type: "string" },
-    product_code: { type: "string" },
-    edition: { type: "string" },
-    confidence: { type: "number" },
-    observations: { type: "array", items: { type: "string" } },
-    needs_disc_photo: { type: "boolean" },
-    additional_photos: { type: "array", items: { type: "string" } }
+    title: { type: "STRING" },
+    platform: { type: "STRING", enum: ["PlayStation 2", "Non determinata"] },
+    region: { type: "STRING" },
+    language: { type: "STRING" },
+    product_code: { type: "STRING" },
+    edition: { type: "STRING" },
+    confidence: { type: "NUMBER" },
+    observations: { type: "ARRAY", items: { type: "STRING" } },
+    needs_disc_photo: { type: "BOOLEAN" },
+    additional_photos: { type: "ARRAY", items: { type: "STRING" } }
   },
-  required: [
-    "title", "platform", "region", "language", "product_code",
-    "edition", "confidence", "observations", "needs_disc_photo",
-    "additional_photos"
-  ]
+  required: ["title", "platform", "region", "language", "product_code", "edition", "confidence", "observations", "needs_disc_photo", "additional_photos"]
 };
 
-function json(data, status = 200, origin = ALLOWED_ORIGIN) {
+function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "access-control-allow-origin": origin,
+      "access-control-allow-origin": ALLOWED_ORIGIN,
       "access-control-allow-methods": "POST, OPTIONS",
       "access-control-allow-headers": "content-type",
       "vary": "Origin"
@@ -39,14 +33,13 @@ function json(data, status = 200, origin = ALLOWED_ORIGIN) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN;
+    if (origin && origin !== ALLOWED_ORIGIN) return json({ error: "Origine non autorizzata." }, 403);
 
     if (request.method === "OPTIONS") {
-      if (origin && origin !== ALLOWED_ORIGIN) return new Response(null, { status: 403 });
       return new Response(null, {
         status: 204,
         headers: {
-          "access-control-allow-origin": allowedOrigin,
+          "access-control-allow-origin": ALLOWED_ORIGIN,
           "access-control-allow-methods": "POST, OPTIONS",
           "access-control-allow-headers": "content-type",
           "access-control-max-age": "86400",
@@ -54,25 +47,21 @@ export default {
         }
       });
     }
-
-    if (origin && origin !== ALLOWED_ORIGIN) return json({ error: "Origine non autorizzata." }, 403);
     if (request.method !== "POST") return json({ error: "Usa POST." }, 405);
-    if (!env.OPENAI_API_KEY) return json({ error: "Backend non configurato: manca la chiave AI." }, 503);
+    if (!env.GEMINI_API_KEY) return json({ error: "Backend non configurato: manca il segreto GEMINI_API_KEY su Cloudflare." }, 503);
 
     let body;
-    try {
-      body = await request.json();
-    } catch {
-      return json({ error: "Richiesta non valida." }, 400);
-    }
+    try { body = await request.json(); }
+    catch { return json({ error: "Richiesta non valida." }, 400); }
 
     const imageData = body && body.imageData;
     if (typeof imageData !== "string" || imageData.length > MAX_IMAGE_CHARS) {
       return json({ error: "Immagine mancante o troppo grande (massimo circa 7 MB)." }, 400);
     }
-    if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(imageData)) {
-      return json({ error: "Formato immagine non supportato. Usa JPG, PNG o WebP." }, 400);
-    }
+    const match = imageData.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
+    if (!match) return json({ error: "Formato immagine non supportato. Usa JPG, PNG o WebP." }, 400);
+    const mimeType = match[1].toLowerCase() === "jpg" ? "image/jpeg" : "image/" + match[1].toLowerCase();
+    const base64Data = match[2];
 
     const prompt = [
       "Sei uno specialista di videogiochi PlayStation 2.",
@@ -86,55 +75,36 @@ export default {
     ].join(" ");
 
     try {
-      const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+      const aiResponse = await fetch(url, {
         method: "POST",
         headers: {
-          "authorization": `Bearer ${env.OPENAI_API_KEY}`,
+          "x-goog-api-key": env.GEMINI_API_KEY,
           "content-type": "application/json"
         },
         body: JSON.stringify({
-          model: "gpt-4.1-mini",
-          input: [{
-            role: "user",
-            content: [
-              { type: "input_text", text: prompt },
-              { type: "input_image", image_url: imageData, detail: "high" }
-            ]
-          }],
-          text: {
-            format: {
-              type: "json_schema",
-              name: "ps2_game_identification",
-              strict: true,
-              schema: resultSchema
-            }
-          },
-          max_output_tokens: 700
+          contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: RESULT_SCHEMA,
+            temperature: 0.1,
+            maxOutputTokens: 700
+          }
         })
       });
-
       const payload = await aiResponse.json();
       if (!aiResponse.ok) {
-        const message = payload?.error?.message || "Il servizio AI non ha completato l'analisi.";
-        return json({ error: message }, aiResponse.status === 401 ? 502 : 502);
+        const message = payload?.error?.message || "Il servizio Gemini non ha completato l'analisi.";
+        return json({ error: message }, 502);
       }
-
-      const outputText = (payload.output || [])
-        .flatMap(item => item.content || [])
-        .find(item => item.type === "output_text")?.text;
-
+      const outputText = payload?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
       if (!outputText) return json({ error: "La risposta AI era vuota. Riprova con una foto più nitida." }, 502);
-
       let result;
-      try {
-        result = JSON.parse(outputText);
-      } catch {
-        return json({ error: "Non è stato possibile leggere il risultato AI." }, 502);
-      }
-
+      try { result = JSON.parse(outputText); }
+      catch { return json({ error: "Non è stato possibile leggere il risultato AI." }, 502); }
       return json({ ok: true, result });
     } catch {
-      return json({ error: "Errore di collegamento al servizio AI. Riprova tra poco." }, 502);
+      return json({ error: "Errore di collegamento a Gemini. Riprova tra poco." }, 502);
     }
   }
 };
