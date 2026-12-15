@@ -35,6 +35,8 @@ header .brand-wordmark{filter:drop-shadow(2px 2px 0 #07152f) drop-shadow(0 0 7px
 #catalog .game-card .game-info>small,#catalog .catalog-summary,#catalog .catalog-completeness,#catalog .catalog-price{display:none!important}
 @media(min-width:700px){#catalog .catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:26px 18px!important}}
 
+/* Scheda tecnica essenziale: nasconde descrizione, genere e trailer */
+.game-detail>h2+.detail-meta,.game-detail>h2+.detail-meta+p{display:none!important}
 /* Categorie catalogo e scorrimento verticale naturale */
 #catalog .catalog-toolbar{grid-template-columns:1fr!important}
 #catalog #catalogGenre{display:none!important}
