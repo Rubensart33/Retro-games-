@@ -84,28 +84,26 @@ const seedIds=new Set(INITIAL_CATALOG.map(x=>x.id));
 const restoredSeed=INITIAL_CATALOG.map(seed=>{const old=existingById.get(seed.id);if(!old)return {...seed};const merged={...seed,...old,title:seed.title,platform:seed.platform,cost:seed.cost,notes:seed.notes||old.notes};if(Number(seed.qty)===0||seed.status==='Catalogo'||(Array.isArray(old.aliasIds)&&old.aliasIds.length>1))merged.qty=Number(seed.qty)||0;['priceLoose','priceCIB','priceNew','priceSource','priceCheckedAt','marketPotential','priceConfidence'].forEach(k=>{if(seed[k]!==undefined&&(old[k]===undefined||old[k]===''||old[k]===null))merged[k]=seed[k];});if(seed.ask>0&&(!Number(old.ask)||old.ask===0))merged.ask=seed.ask;if(seed.floor>0&&(!Number(old.floor)||old.floor===0))merged.floor=seed.floor;if(seed.market&&(!old.market||old.market==='Non pubblicato'))merged.market=seed.market;if(seed.status==='Da identificare')merged.status='Da identificare';return merged;});
 
 function mergeDuplicateCatalogEntries(items){
- // Accorpa soltanto copie fisiche dello stesso gioco e dello stesso stato.
- // Le schede Catalogo o con qty=0 restano separate e non generano scorte.
+ // Consolida esclusivamente i doppioni PS2 con titolo e stato identici.
+ // Le schede Catalogo e le righe a quantità zero non diventano mai stock.
  const groups=new Map(),result=[];
  for(const item of items){
   const qty=Math.max(0,Number(item?.qty)||0);
   if(!item||item.platform!=='PlayStation 2'||qty===0||item.status==='Catalogo'){
    result.push({...item,qty});continue;
   }
-  const canonical=String(item.title||'').replace(/\\s*\\(copia\\s*\\d+\\)$/i,'').trim();
+  const canonical=String(item.title||'').replace(/\s*\(copia\s*\d+\)$/i,'').trim();
   const key=item.platform+'::'+canonical.toLocaleLowerCase('it')+'::'+String(item.status||'Disponibile');
   if(!groups.has(key)){
    const copy={...item,title:canonical,qty};
    groups.set(key,{item:copy});result.push(copy);
   }else{
-   const base=groups.get(key).item,oldQty=Math.max(0,Number(base.qty)||0),newQty=qty;
-   const knownCost=Number(base.cost||0)*oldQty+Number(item.cost||0)*newQty;
-   const knownQty=(Number(base.cost||0)>0?oldQty:0)+(Number(item.cost||0)>0?newQty:0);
-   base.qty=oldQty+newQty;
-   base.cost=knownQty?knownCost/knownQty:0;
+   const base=groups.get(key).item,oldQty=Math.max(0,Number(base.qty)||0),newQty=qty,totalQty=oldQty+newQty;
+   base.cost=totalQty?((Number(base.cost)||0)*oldQty+(Number(item.cost)||0)*newQty)/totalQty:0;
+   base.qty=totalQty;
    for(const [k,v] of Object.entries(item))if((base[k]===undefined||base[k]===''||base[k]===null||base[k]===0||Array.isArray(base[k])&&!base[k].length)&&v!==undefined&&v!==''&&v!==null)base[k]=v;
    if(!base.cover&&item.cover)base.cover=item.cover;
-   if(item.notes&&item.notes!==base.notes&&!String(base.notes||'').includes(item.notes))base.notes=(base.notes?base.notes+'\\n\\n':'')+'Seconda copia: '+item.notes;
+   if(item.notes&&item.notes!==base.notes&&!String(base.notes||'').includes(item.notes))base.notes=(base.notes?base.notes+'\n\n':'')+'Seconda copia: '+item.notes;
    base.aliasIds=[...new Set([...(base.aliasIds||[base.id]),item.id])];
   }
  }
