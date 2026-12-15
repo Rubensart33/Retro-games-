@@ -497,6 +497,20 @@ function persistCatalog(){const serialized=JSON.stringify(data);try{localStorage
 const customItems=data.filter(x=>x&&x.id&&!seedIds.has(x.id));
 data=restoredSeed.concat(customItems);
 data=mergeDuplicateCatalogEntries(data);
+// Lotto acquistato: 6 giochi per 12 euro complessivi, costo unitario ripartito in parti uguali.
+function applyKnownLotCosts(items){
+ const lotIds=new Set(['rgm0101','rgm0102','rgm0103','rgm0104','rgm0105']);
+ for(const game of items){
+  const isWatchDogs=game.platform==='PlayStation 4'&&String(game.title||'').trim().toLowerCase()==='watch dogs';
+  if(lotIds.has(game.id)||isWatchDogs){
+   game.cost=2;
+   game.qty=1;
+   game.status='Disponibile';
+   game.acquisitionLot='Lotto 6 giochi · costo totale €12 · quota unitaria €2';
+  }
+ }
+}
+applyKnownLotCosts(data);
 applyVerifiedGamePrices(data);
 persistCatalog();
 localStorage.setItem('rgm_catalog_seeded_v1','1');const $=id=>document.getElementById(id);const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);const save=()=>{try{const prior=JSON.parse(localStorage.getItem(KEY)||'[]');const byId=new Map(prior.filter(x=>x&&x.id).map(x=>[x.id,x]));for(const g of data){const old=byId.get(g.id);if(old&&old.cover&&!g.cover)g.cover=old.cover;if(old&&old.coverRegion&&!g.coverRegion)g.coverRegion=old.coverRegion;}}catch(e){}data=mergeDuplicateCatalogEntries(data);persistCatalog();render()};
