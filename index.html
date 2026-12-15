@@ -178,6 +178,19 @@ firstCoverOverrides["WWE SmackDown! vs. RAW 2007"]='https://images.launchbox-app
 firstCoverOverrides["Spyro: Enter the Dragonfly"]='https://images.launchbox-app.com/85429555-08a3-4681-9ef5-85c6e3877f24.jpg';
 firstCoverOverrides["Peter Jackson’s King Kong (copia 1)"]='https://images.launchbox-app.com/36db1deb-d1b2-4576-9ec7-12b73ce83237.jpg';
 firstCoverOverrides["Peter Jackson’s King Kong (copia 2)"]='https://images.launchbox-app.com/36db1deb-d1b2-4576-9ec7-12b73ce83237.jpg';
+firstCoverOverrides["Splinter Cell"]='https://images.launchbox-app.com/r2_ccb6e45a-e9bd-40fd-af86-afb10c8db216.jpg';
+firstCoverOverrides["Il Padrino"]='https://images.launchbox-app.com/r2_5a6fd45f-fe9e-4c8a-bb98-dc5d45aa40fa.png';
+firstCoverOverrides["Pro Evolution Soccer 2013"]='https://images.launchbox-app.com/ee9aa621-a378-4ec5-bea6-71fcad06f9ef.jpg';
+firstCoverOverrides["Pro Evolution Soccer 2008"]='https://images.launchbox-app.com/f3b6f1eb-4972-4c11-aa70-abf28bbb6649.jpg';
+firstCoverOverrides["Riding Spirits 2"]='https://images.launchbox-app.com/058291ce-4b52-41a1-bb53-5c975ea9c28b.jpg';
+firstCoverOverrides["Marc Ecko's Getting Up"]='https://images.launchbox-app.com/6e629326-6b0d-450a-b7b8-e59f9fd16a02.jpg';
+firstCoverOverrides["X-Men Legends II: L'Era di Apocalisse"]='https://images.launchbox-app.com/8e014e47-2239-4081-b303-7d51a475f90b.jpg';
+firstCoverOverrides["Onimusha 2"]='https://images.launchbox-app.com/e88537c4-adbc-4988-8c73-a238c56a532f.jpg';
+firstCoverOverrides["The Sims: Fuori Tutti!"]='https://images.launchbox-app.com/37422719-c496-45f8-91ea-b515c4b98683.jpg';
+firstCoverOverrides["Mondiali FIFA 2002"]='https://images.launchbox-app.com/c15e03f3-716a-45ee-a1c8-4d200a19935f.jpg';
+firstCoverOverrides["Theme Park World"]='https://images.launchbox-app.com/20843099-eda4-4b18-b0fc-8dbd8d124f90.jpg';
+firstCoverOverrides["This Is Football 2004"]='https://images.launchbox-app.com/07e034c7-c835-4264-9265-83a36ab46f4c.jpg';
+firstCoverOverrides["Shrek 'n' Smash Crash Racing"]='https://images.launchbox-app.com/6e4ff035-642c-4df3-a02d-9342ab67400a.jpg';
 for(const g of ps2){if(firstCoverOverrides[g.title]){g.cover=firstCoverOverrides[g.title];g.coverSource='LaunchBox';g.coverRegion='PAL';}}localStorage.setItem(KEY,JSON.stringify(data));render();
 $('catalogStatus').textContent='Recupero copertine e schede per '+ps2.length+' giochi PS2…';const buckets=[...new Set(ps2.map(g=>{const k=titleKey(aliases[cleanTitle(g.title)]||cleanTitle(g.title));return k[0]||'0'}))];let matched=0,detailCount=0;for(let i=0;i<buckets.length;i++){const b=buckets[i];const [covers,details]=await Promise.all([lbJson('covers',b),lbJson('details',b)]);for(const g of ps2){const key=titleKey(aliases[cleanTitle(g.title)]||cleanTitle(g.title));if((key[0]||'0')!==b)continue;const rec=findCover(g,covers);if(rec){const picked=coverPick(rec);g.lbId=rec[0];g.lbTitle=rec[1];if(!firstCoverOverrides[g.title]){g.cover=coverFor(rec)||g.cover||'';g.coverRegion=picked?.[0]||'';g.coverSource='LaunchBox';}if(g.cover)matched++}if(g.lbId&&details[String(g.lbId)]){applyMetadata(g,details[String(g.lbId)]);detailCount++}}$('catalogStatus').textContent='Archivio PS2: '+(i+1)+'/'+buckets.length+' gruppi consultati…'}localStorage.setItem(KEY,JSON.stringify(data));populateGenres();render();renderPrices();$('catalogStatus').textContent='Copertine trovate: '+matched+' · Schede informative: '+detailCount+' su '+ps2.length+' giochi PS2. I dati mancanti sono indicati come da verificare.'}
 function priceLinks(g){const q=encodeURIComponent(cleanTitle(g.title));return '<div class="price-links"><a href="https://www.pricecharting.com/search-products?type=prices&q='+q+'" target="_blank" rel="noopener">Cerca su PriceCharting ↗</a><a href="https://www.prixretro.com/en/playstation-2/jeux" target="_blank" rel="noopener">Guida prezzi PAL ↗</a></div>'}
