@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111827"><title>Retro Game Market</title>
+<meta name="theme-color" content="#100b21"><title>Retro Game Market</title>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Retro Game Market"><link rel="icon" href="./retro-market-icon.png?v=2" type="image/png"><link rel="apple-touch-icon" href="./retro-market-icon.png?v=2">
 <style>
 :root{--bg:#0b1020;--panel:#151d30;--panel2:#1d2940;--text:#f4f6fb;--muted:#9ba8bd;--line:#2b3850;--accent:#f4b942;--green:#42c58a;--red:#f07878}
@@ -108,7 +108,54 @@ header .brand-wordmark{filter:drop-shadow(2px 2px 0 #07152f) drop-shadow(0 0 7px
 .scanner-footnote span{color:#d28aff}
 @media(max-width:480px){.scanner-modal{padding:6px}.scanner-modal-panel.scanner-redesign{padding:15px;border-radius:21px;max-height:calc(100dvh - 12px)}.scanner-redesign .scanner-topline{margin-bottom:20px}.scanner-hero-copy h2{font-size:38px}.scanner-steps{gap:5px}.scanner-step{gap:5px;padding:8px 6px;font-size:10px}.scanner-step span{width:20px;height:20px}.scanner-capture-card,.scanner-result-card{padding:12px}.scanner-format{font-size:8px}.scanner-frame{height:125px}.scanner-actions{grid-template-columns:1fr}.scanner-result-fields{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.scanner-scanline{animation:none}}
-#appToast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);z-index:5000;width:min(92vw,440px);padding:15px 17px;border:1px solid rgba(5,255,161,.55);border-radius:16px;background:linear-gradient(145deg,#172b30,#17112b);color:#f7f3ff;box-shadow:0 16px 48px #0009,0 0 22px rgba(5,255,161,.14);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;font-weight:700;line-height:1.45}#appToast.show{opacity:1;transform:translate(-50%,0)}#appToast small{display:block;color:#b9d8cf;font-weight:500;margin-top:3px}</style></head>
+#appToast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,18px);z-index:5000;width:min(92vw,440px);padding:15px 17px;border:1px solid rgba(5,255,161,.55);border-radius:16px;background:linear-gradient(145deg,#172b30,#17112b);color:#f7f3ff;box-shadow:0 16px 48px #0009,0 0 22px rgba(5,255,161,.14);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;font-weight:700;line-height:1.45}#appToast.show{opacity:1;transform:translate(-50%,0)}#appToast small{display:block;color:#b9d8cf;font-weight:500;margin-top:3px}
+/* ===== RETRO SCANNER VISUAL REFRESH · preserve existing app/data ===== */
+:root{--bg:#090817;--panel:#17132b;--panel2:#211a3a;--text:#f7f5ff;--muted:#b7b0ce;--line:rgba(166,137,255,.25);--accent:#12d9ff;--green:#42f5b0;--red:#ff6d9d;--cyan:#12d9ff;--violet:#a879ff;--pink:#ff63c8}
+html{background:#090817;scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(128,78,255,.28),transparent 48%),radial-gradient(ellipse at 100% 28%,rgba(18,217,255,.10),transparent 32%),linear-gradient(180deg,#100b21 0%,#090817 68%,#070711 100%);background-attachment:fixed}
+.brand-header{position:relative;isolation:isolate;max-width:1160px;margin:14px auto 18px;padding:27px 22px 24px;border:1px solid rgba(135,112,255,.32);border-radius:24px;overflow:hidden;background:linear-gradient(112deg,rgba(31,20,62,.94),rgba(12,18,40,.94) 55%,rgba(19,22,51,.94));box-shadow:0 18px 55px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07)}
+.brand-header:before{content:"";position:absolute;z-index:-1;width:310px;height:220px;right:-50px;top:-105px;border-radius:50%;background:rgba(18,217,255,.18);filter:blur(55px)}
+.brand-header:after{content:"COLLECT  ·  SCAN  ·  VALUE";display:block;margin:17px 0 0;color:#7feaff;font-size:10px;font-weight:850;letter-spacing:3px}
+.brand-logo{gap:14px}
+.brand-pad{font-size:clamp(38px,8vw,58px);filter:drop-shadow(0 0 10px rgba(18,217,255,.75)) drop-shadow(0 0 18px rgba(255,99,200,.4))}
+.brand-wordmark{font-size:clamp(25px,6vw,51px);letter-spacing:-1.6px;background:linear-gradient(100deg,#e9fdff 0%,#43ddff 34%,#b18aff 66%,#ff83d5 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(18,217,255,.24))}
+.brand-header p{max-width:650px;font-size:14px;line-height:1.55;color:#c5c0df;margin:10px 0 0}
+.wrap{max-width:1160px;padding:0 18px 54px}
+.stats{gap:12px;margin:0 0 18px}
+.stat,.panel{border:1px solid rgba(156,132,255,.22);border-radius:18px;background:linear-gradient(145deg,rgba(28,22,52,.96),rgba(14,16,35,.97));box-shadow:0 12px 30px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.045)}
+.stat{position:relative;overflow:hidden;padding:17px}
+.stat:after{content:"";position:absolute;width:90px;height:90px;right:-38px;top:-48px;border-radius:50%;background:rgba(18,217,255,.12);filter:blur(18px)}
+.stat small{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#aaa5c7}
+.stat strong{font-size:clamp(21px,3vw,27px);letter-spacing:-.6px;color:#f8f6ff;text-shadow:0 0 18px rgba(18,217,255,.16)}
+.tabs{padding:5px;margin:0 0 16px;border:1px solid rgba(156,132,255,.18);border-radius:15px;background:rgba(12,11,29,.72);backdrop-filter:blur(14px)}
+.tabs button,.btn{border-radius:11px;border:1px solid rgba(156,132,255,.24);background:linear-gradient(145deg,#241d42,#17152f);color:#e9e5ff;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.tabs button{font-size:13px;padding:11px 14px}
+.tabs button:hover,.btn:hover{transform:translateY(-1px);border-color:rgba(18,217,255,.65);box-shadow:0 5px 18px rgba(18,217,255,.12)}
+.tabs button.active,.btn.primary{background:linear-gradient(105deg,#13d9f6 0%,#8d7cff 55%,#f46dc9 100%);border-color:rgba(177,238,255,.8);color:#090817;box-shadow:0 0 22px rgba(18,217,255,.2);font-weight:850}
+.panel{padding:19px}
+h2{font-size:19px;letter-spacing:-.25px}
+input,select,textarea{border-radius:11px!important;background:rgba(8,10,26,.88)!important;border:1px solid rgba(156,132,255,.30)!important}
+input:focus,select:focus,textarea:focus{border-color:#12d9ff!important;box-shadow:0 0 0 3px rgba(18,217,255,.10)}
+table{border-collapse:separate;border-spacing:0}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#aaa5c7}
+td{border-bottom:1px solid rgba(156,132,255,.14)}
+.game-card{border:1px solid rgba(156,132,255,.22)!important;border-radius:15px!important;background:linear-gradient(150deg,#1c1734,#0d1025)!important;box-shadow:0 10px 24px rgba(0,0,0,.22)!important;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.game-card:hover{transform:translateY(-3px);border-color:rgba(18,217,255,.55)!important;box-shadow:0 12px 28px rgba(18,217,255,.10)!important}
+#catalog{background:transparent!important}
+#catalog .game-card>img,#catalog .game-card>.cover-placeholder{border-radius:12px!important;background:#090a18!important}
+#catalog .game-card .game-title{padding:0 3px}
+.scanner-float{right:18px;bottom:20px;z-index:30;display:flex;align-items:center;gap:9px;padding:10px 15px 10px 10px;border:1px solid rgba(122,237,255,.8);border-radius:999px;background:linear-gradient(105deg,#11d8f4,#877bff 60%,#ef6acb);box-shadow:0 0 0 5px rgba(18,217,255,.08),0 8px 28px rgba(0,0,0,.42),0 0 25px rgba(18,217,255,.25);color:#080817;text-decoration:none}
+.scanner-float img{width:30px;height:30px;filter:brightness(.15) saturate(.8)}
+.scanner-float-label{font-size:12px;font-weight:950;letter-spacing:1px;color:#090817}
+.scanner-modal{backdrop-filter:blur(12px)}
+.scanner-modal-panel{border-color:rgba(18,217,255,.35)!important;background:linear-gradient(150deg,rgba(25,19,49,.99),rgba(8,12,29,.99))!important;box-shadow:0 25px 90px rgba(0,0,0,.6),0 0 35px rgba(18,217,255,.08)!important}
+.scanner-capture-card,.scanner-result-card{border-color:rgba(156,132,255,.28)!important;background:rgba(10,12,29,.7)!important}
+.scanner-analyze{background:linear-gradient(105deg,#12d9ff,#9a79ff 58%,#ff68c9)!important}
+@media(max-width:600px){.brand-header{margin:8px 10px 14px;padding:21px 16px 18px;border-radius:19px}.brand-logo{gap:10px}.brand-header:after{letter-spacing:2px}.wrap{padding-left:12px;padding-right:12px}.tabs{border-radius:13px}.tabs button{padding:10px 12px}.stat{padding:13px}.panel{padding:15px}.scanner-float{right:13px;bottom:14px}}
+@media(prefers-reduced-motion:reduce){.game-card,.tabs button,.btn{transition:none}}
+/* ===== END VISUAL REFRESH ===== */
+
+</style></head>
 <body><div id="appToast" role="status" aria-live="polite"></div><header class="brand-header"><div class="brand-logo" aria-label="Retro Game Market"><span class="brand-pad" aria-hidden="true">🎮</span><span class="brand-wordmark">RETRO GAME MARKET</span></div><p>Inventario, acquisti, vendite e margini in un unico posto.</p></header>
 <main class="wrap"><section class="stats">
 <div class="stat"><small>Articoli in inventario</small><strong id="sCount">0</strong></div><div class="stat"><small>Capitale investito</small><strong id="sCost">€0,00</strong></div><div class="stat"><small>Valore richiesto</small><strong id="sAsk">€0,00</strong></div><div class="stat"><small>Margine potenziale</small><strong id="sMargin">€0,00</strong></div></section>
