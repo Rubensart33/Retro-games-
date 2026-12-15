@@ -263,13 +263,205 @@ const storedPositiveStock=storedSeedRows.filter(x=>Number(x.qty)>0&&x.status!=='
 const storedInventoryLooksWiped=storedSeedRows.length>=50&&storedPositiveStock<=5;
 if(storedInventoryLooksWiped)console.warn('Archivio locale apparentemente azzerato: ripristino delle quantità dal catalogo di recupero incorporato.');
 const existingById=new Map((storedInventoryLooksWiped?[]:data).filter(x=>x&&x.id).map(x=>[x.id,x]));
-const researchedCatalogPrices={
-rgm0101:{ask:8.9,floor:5.9,priceLoose:3.5,priceCase:4.5,priceCIB:6.5,priceNew:12.9,marketPotential:6.5,priceSource:"Ricerca 15/12/2026: PriceCharting PAL PS2 indica $3,46 loose, $5,36 completo e $13 nuovo; storico vendite eBay include una copia italiana completa venduta a $14,99 (19/05/2026), ma altre vendite PAL complete sono spesso inferiori. Stima prudente CIB €6–8; il valore alto italiano è un singolo dato, non la media.",priceCheckedAt:'2026-12-15',priceConfidence:'Media'},
-rgm0102:{ask:10.9,floor:7.5,priceLoose:7.5,priceCase:8.2,priceCIB:8.9,priceNew:19.9,marketPotential:8.9,priceSource:"Ricerca 15/12/2026: PriceCharting PAL PS2 $8,86 loose e $9,19 completo; Gamevaro registra vendite PAL a €7,30 loose e €9,99 completo (10/08/2026). eBay.it ha una vendita PAL ITA completa a $12,92 (26/07/2025) e un annuncio attuale a €12,98, che è prezzo richiesto. Prezzo consigliato €10,90.",priceCheckedAt:'2026-12-15',priceConfidence:'Media'},
-rgm0103:{ask:14.9,floor:10.5,priceLoose:12.4,priceCase:13.4,priceCIB:14.4,priceNew:33.5,marketPotential:14.4,priceSource:"Ricerca 15/12/2026: PriceCharting PAL PS2 $13,31 loose, $14,40 con scatola e $15,49 completo; vendite concluse eBay PAL nel 2026 mostrano ampia variabilità, da circa $5 a oltre $24 secondo completezza e condizione. Valore CIB convertito circa €14,40; prezzo consigliato €14,90.",priceCheckedAt:'2026-12-15',priceConfidence:'Media'},
-rgm0104:{ask:7.9,floor:5,priceLoose:4.6,priceCase:5.2,priceCIB:7,priceNew:16.5,marketPotential:7,priceSource:"Ricerca 15/12/2026: PriceCharting PAL PS2 $4,91 loose e $7,57 completo; Gamevaro riporta CIB PAL €5,36 su 25 vendite e vendite PAL recenti PriceCharting a €6,49 (10/08/2026). Un esemplare italiano completo è stato venduto a $17,02 (13/07/2026), dato alto rispetto alla media. Prezzo consigliato €7,90.",priceCheckedAt:'2026-12-15',priceConfidence:'Media'},
-rgm0105:{ask:5.9,floor:3.9,priceLoose:4.2,priceCase:4.5,priceCIB:4.9,priceNew:15.2,marketPotential:4.9,priceSource:"Ricerca 15/12/2026: PriceCharting PAL PS2 $4,56 loose e $5,22 completo; CollectHub PAL Europe indica $4,40 loose e $5,18 CIB. Retro Index PAL Spagna valuta la copia completa €6, ma non è la stessa edizione nazionale. Prezzo consigliato per PAL generico €5,90; verificare lingua/edizione italiana.",priceCheckedAt:'2026-12-15',priceConfidence:'Media'},
-}const restoredSeed=INITIAL_CATALOG.map(seed=>{const old=existingById.get(seed.id);if(!old)return {...seed};const merged={...seed,...old,title:seed.title,platform:seed.platform,cost:seed.cost,notes:seed.notes||old.notes};if(researchedCatalogPrices[seed.id])Object.assign(merged,researchedCatalogPrices[seed.id]);if(Number(seed.qty)===0||seed.status==='Catalogo'||(Array.isArray(old.aliasIds)&&old.aliasIds.length>1))merged.qty=Number(seed.qty)||0;['priceLoose','priceCIB','priceNew','priceSource','priceCheckedAt','marketPotential','priceConfidence'].forEach(k=>{if(seed[k]!==undefined&&(old[k]===undefined||old[k]===''||old[k]===null))merged[k]=seed[k];});if(seed.ask>0&&(!Number(old.ask)||old.ask===0))merged.ask=seed.ask;if(seed.floor>0&&(!Number(old.floor)||old.floor===0))merged.floor=seed.floor;if(seed.market&&(!old.market||old.market==='Non pubblicato'))merged.market=seed.market;if(seed.status==='Da identificare')merged.status='Da identificare';return merged;});
+const PRICE_DATABASE_VERSION='2026-12-15-v1';
+const PRICE_DATABASE_BY_ID={
+  "rgm0101": {
+    "ask": 6.9,
+    "floor": 4.5,
+    "priceLoose": 3.2,
+    "priceCase": 4.2,
+    "priceCIB": 5,
+    "priceNew": 12.1,
+    "marketPotential": 5,
+    "priceSource": "Ricerca 15/12/2026: PriceCharting PAL PS2 $3,46 loose, $5,36 completo e $13 nuovo; storico vendite eBay include una copia italiana completa venduta a $14,99 (19/05/2026), ma altre vendite PAL complete sono spesso inferiori. CIB prudenziale €5 circa; prezzo annuncio consigliato €6,90.",
+    "priceCheckedAt": "2026-12-15",
+    "priceConfidence": "Media"
+  },
+  "rgm0102": {
+    "ask": 10.9,
+    "floor": 7.5,
+    "priceLoose": 7.5,
+    "priceCase": 8.2,
+    "priceCIB": 8.9,
+    "priceNew": 19.8,
+    "marketPotential": 8.9,
+    "priceSource": "Ricerca 15/12/2026: PriceCharting PAL PS2 $8,86 loose e $9,19 completo; Gamevaro registra vendite PAL a €7,30 loose e €9,99 completo (10/08/2026). eBay.it ha una vendita PAL ITA completa a $12,92 (26/07/2025) e un annuncio attuale a €12,98, prezzo richiesto. Prezzo annuncio consigliato €10,90.",
+    "priceCheckedAt": "2026-12-15",
+    "priceConfidence": "Media"
+  },
+  "rgm0103": {
+    "ask": 14.9,
+    "floor": 10.5,
+    "priceLoose": 12.4,
+    "priceCase": 13.4,
+    "priceCIB": 14.4,
+    "priceNew": 33.5,
+    "marketPotential": 14.4,
+    "priceSource": "Ricerca 15/12/2026: PriceCharting PAL PS2 $13,31 loose, $14,40 con scatola e $15,49 completo; vendite concluse eBay PAL nel 2026 mostrano ampia variabilità, da circa $5 a oltre $24 secondo completezza e condizione. CIB convertito circa €14,40; prezzo annuncio consigliato €14,90.",
+    "priceCheckedAt": "2026-12-15",
+    "priceConfidence": "Media"
+  },
+  "rgm0104": {
+    "ask": 7.9,
+    "floor": 5,
+    "priceLoose": 4.6,
+    "priceCase": 5.2,
+    "priceCIB": 6.5,
+    "priceNew": 16.5,
+    "marketPotential": 6.5,
+    "priceSource": "Ricerca 15/12/2026: PriceCharting PAL PS2 $4,91 loose e $7,57 completo; Gamevaro riporta CIB PAL €5,36 su 25 vendite e vendite PAL recenti PriceCharting a €6,49 (10/08/2026). Un esemplare italiano completo è stato venduto a $17,02 (13/07/2026), dato alto rispetto alla media. Prezzo annuncio consigliato €7,90.",
+    "priceCheckedAt": "2026-12-15",
+    "priceConfidence": "Media"
+  },
+  "rgm0105": {
+    "ask": 5.9,
+    "floor": 3.9,
+    "priceLoose": 4.2,
+    "priceCase": 4.5,
+    "priceCIB": 5,
+    "priceNew": 15.2,
+    "marketPotential": 5,
+    "priceSource": "Ricerca 15/12/2026: PriceCharting PAL PS2 $4,56 loose e $5,22 completo; CollectHub PAL Europe indica $4,40 loose e $5,18 CIB. Retro Index PAL Spagna valuta la copia completa €6, ma non è la stessa edizione nazionale. Prezzo annuncio consigliato PAL generico €5,90; verificare lingua/edizione italiana.",
+    "priceCheckedAt": "2026-12-15",
+    "priceConfidence": "Media"
+  },
+  "rgm0023": {
+    "priceLoose": 3.77,
+    "priceCIB": 4.1,
+    "marketPotential": 4.1,
+    "priceSource": "Gamevaro · PAL · quotazioni eBay/PriceCharting; 95 riferimenti loose e 19 CIB · https://gamevaro.com/games/ps2/ps2-lara-croft-tomb-raider-the-angel-of-darkness",
+    "priceConfidence": "Media"
+  },
+  "rgm0037": {
+    "priceLoose": 7.53,
+    "priceCase": 11.87,
+    "priceCIB": 10.85,
+    "marketPotential": 10.85,
+    "priceNew": 45.83,
+    "priceSource": "Gamevaro · The Godfather PAL · valori per condizione da vendite monitorate · https://gamevaro.com/games/ps2/ps2-the-godfather",
+    "priceConfidence": "Media"
+  },
+  "rgm0032": {
+    "priceLoose": 4.44,
+    "priceCIB": 4.46,
+    "marketPotential": 4.46,
+    "priceSource": "Gamevaro · PAL · vendite monitorate; confronto PriceCharting PAL · https://gamevaro.com/games/ps2/ps2-freedom-fighters",
+    "priceConfidence": "Media"
+  },
+  "rgm0062": {
+    "priceLoose": 15.03,
+    "priceCase": 11.33,
+    "priceCIB": 15.66,
+    "marketPotential": 15.66,
+    "priceNew": 114.32,
+    "priceSource": "Gamevaro · PAL · vendite concluse/PriceCharting; escluso il valore NTSC-U, molto più alto · https://gamevaro.com/games/ps2/ps2-godzilla-save-the-earth",
+    "priceConfidence": "Media"
+  },
+  "rgm0065": {
+    "priceLoose": 4.5,
+    "priceCase": 7.5,
+    "priceCIB": 8.5,
+    "marketPotential": 8.5,
+    "priceSource": "PriceCharting · PAL · confronto storico vendite concluse; valore arrotondato in euro · https://www.pricecharting.com/game/pal-playstation-2/duel-masters",
+    "priceConfidence": "Bassa"
+  },
+  "rgm0092": {
+    "priceLoose": 2,
+    "priceCase": 3,
+    "priceCIB": 4.5,
+    "marketPotential": 4.5,
+    "priceNew": 10,
+    "priceSource": "PriceCharting · PAL · vendite concluse; corretto il precedente valore anomalo da annunci · https://www.pricecharting.com/game/pal-playstation-2/this-is-football-2004",
+    "priceConfidence": "Media"
+  },
+  "rgm0041": {
+    "priceCIB": 15,
+    "marketPotential": 15,
+    "priceSource": "GameCollecting · PAL · vendite recenti e fascia di mercato; stima prudenziale rispetto agli annunci · https://gamecollecting.app/games/playstation-2/pro-evolution-soccer-2013/eu",
+    "priceConfidence": "Media"
+  },
+  "rgm0069": {
+    "priceLoose": 4.59,
+    "priceCase": 4.23,
+    "priceCIB": 5.22,
+    "marketPotential": 5.22,
+    "priceNew": 44.65,
+    "priceSource": "Gamevaro · PAL · valori basati su vendite concluse · https://gamevaro.com/games/ps2/ps2-hitman-contracts",
+    "priceConfidence": "Media"
+  },
+  "rgm0071": {
+    "priceLoose": 5.08,
+    "priceCase": 7.14,
+    "priceCIB": 5.88,
+    "marketPotential": 5.88,
+    "priceNew": 29.73,
+    "priceSource": "Gamevaro · PAL · valori per condizione da PriceCharting e vendite monitorate · https://gamevaro.com/games/ps2/ps2-the-sims-2",
+    "priceConfidence": "Media"
+  },
+  "rgm0050": {
+    "priceLoose": 5.47,
+    "priceCase": 12.37,
+    "priceCIB": 11.25,
+    "marketPotential": 11.25,
+    "priceNew": 18.57,
+    "priceSource": "Gamevaro · PAL · prezzi separati dalla versione NTSC-U · https://gamevaro.com/games/ps2/ps2-the-simpsons-game",
+    "priceConfidence": "Media"
+  },
+  "rgm0073": {
+    "priceLoose": 7.24,
+    "priceCase": 12.08,
+    "priceCIB": 10.01,
+    "marketPotential": 10.01,
+    "priceNew": 44.21,
+    "priceSource": "Gamevaro · PAL · valori basati su vendite concluse · https://gamevaro.com/games/ps2/ps2-lord-of-the-rings-fellowship-of-the-ring",
+    "priceConfidence": "Media"
+  },
+  "rgm0076": {
+    "priceLoose": 12.76,
+    "priceCase": 12.28,
+    "priceCIB": 14.09,
+    "marketPotential": 14.09,
+    "priceSource": "Gamevaro · PAL · CIB basato su campione limitato; stima da trattare con cautela · https://gamevaro.com/games/ps2/ps2-lord-of-the-rings-two-towers",
+    "priceConfidence": "Bassa"
+  },
+  "rgm0031": {
+    "priceLoose": 6.5,
+    "priceCIB": 8,
+    "marketPotential": 8,
+    "priceNew": 18,
+    "priceSource": "PriceCharting PAL + Cibby release Italy; riferimento prudenziale arrotondato in euro, variabile per edizione · https://www.pricecharting.com/game/pal-playstation-2/black · https://cibby.app/games/black-ps2/",
+    "priceConfidence": "Bassa"
+  },
+  "rgm0100": {
+    "priceLoose": 6.5,
+    "priceCIB": 8,
+    "marketPotential": 8,
+    "priceNew": 18,
+    "priceSource": "PriceCharting PAL + Cibby release Italy; riferimento prudenziale arrotondato in euro, variabile per edizione · https://www.pricecharting.com/game/pal-playstation-2/black · https://cibby.app/games/black-ps2/",
+    "priceConfidence": "Bassa"
+  },
+  "rgm0079": {
+    "priceCIB": 14.5,
+    "marketPotential": 14.5,
+    "priceSource": "Media prudenziale tra GamePriceFeed (campione ridotto) e Full Set PS2 PAL · https://gamepricefeed.com/it/game/ps2/crash-twinsanity",
+    "priceConfidence": "Bassa"
+  },
+  "rgm0033": {},
+  "rgm0034": {},
+  "watch-dogs-ps4": {
+    "ask": 6.9,
+    "floor": 4.5,
+    "priceLoose": 3.5,
+    "priceCase": 4.5,
+    "priceCIB": 5.5,
+    "priceNew": 15.9,
+    "marketPotential": 5.5,
+    "priceSource": "Ricerca 15/12/2026: storico vendite PAL PS4 su GameCollecting mostra copie complete standard vendute in genere circa $2,69–8,60 a dicembre 2026; un annuncio eBay.it completo italiano è a €14,87 ma è prezzo richiesto, non venduto. Una copia sigillata italiana risulta venduta a €35,99, valore non applicabile a una copia usata. Prezzo consigliato usato €6,90.",
+    "priceCheckedAt": "2026-12-15",
+    "priceConfidence": "Media"
+  }
+};
+const restoredSeed=INITIAL_CATALOG.map(seed=>{const old=existingById.get(seed.id);if(!old)return {...seed};const merged={...seed,...old,title:seed.title,platform:seed.platform,cost:seed.cost,notes:seed.notes||old.notes};if(PRICE_DATABASE_BY_ID[seed.id])Object.assign(merged,PRICE_DATABASE_BY_ID[seed.id]);if(Number(seed.qty)===0||seed.status==='Catalogo'||(Array.isArray(old.aliasIds)&&old.aliasIds.length>1))merged.qty=Number(seed.qty)||0;['priceLoose','priceCIB','priceNew','priceSource','priceCheckedAt','marketPotential','priceConfidence'].forEach(k=>{if(seed[k]!==undefined&&(old[k]===undefined||old[k]===''||old[k]===null))merged[k]=seed[k];});if(seed.ask>0&&(!Number(old.ask)||old.ask===0))merged.ask=seed.ask;if(seed.floor>0&&(!Number(old.floor)||old.floor===0))merged.floor=seed.floor;if(seed.market&&(!old.market||old.market==='Non pubblicato'))merged.market=seed.market;if(seed.status==='Da identificare')merged.status='Da identificare';return merged;});
 
 function mergeDuplicateCatalogEntries(items){
  // Riconcilia esclusivamente le coppie fisiche confermate nel controllo inventario.
@@ -297,7 +489,7 @@ function mergeDuplicateCatalogEntries(items){
    for(const [k,v] of Object.entries(duplicate))if((primary[k]===undefined||primary[k]===''||primary[k]===null||primary[k]===0)&&v!==undefined&&v!==''&&v!==null)primary[k]=v;
    removed.add(duplicate.id);
   }
-  primary.title='Watch Dogs';primary.qty=1;primary.status='Disponibile';Object.assign(primary,{ask:6.9,floor:4.5,priceLoose:3.5,priceCase:4.5,priceCIB:5.5,priceNew:15.9,marketPotential:5.5,priceSource:'Ricerca 15/12/2026: storico vendite PAL PS4 su GameCollecting mostra copie complete standard vendute in genere circa $2,69–8,60 a dicembre 2026; un annuncio eBay.it completo italiano è a €14,87 ma è prezzo richiesto, non venduto. Una copia sigillata italiana risulta venduta a €35,99, valore non applicabile a una copia usata. Prezzo consigliato usato €6,90.',priceCheckedAt:'2026-12-15',priceConfidence:'Media'});
+  primary.title='Watch Dogs';primary.qty=1;primary.status='Disponibile';
  }
  return items.filter(x=>x&&!removed.has(x.id)).map(x=>({...x,qty:Math.max(0,Number(x.qty)||0)}));
 }
@@ -305,6 +497,7 @@ function persistCatalog(){const serialized=JSON.stringify(data);try{localStorage
 const customItems=data.filter(x=>x&&x.id&&!seedIds.has(x.id));
 data=restoredSeed.concat(customItems);
 data=mergeDuplicateCatalogEntries(data);
+applyVerifiedGamePrices(data);
 persistCatalog();
 localStorage.setItem('rgm_catalog_seeded_v1','1');const $=id=>document.getElementById(id);const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);const save=()=>{try{const prior=JSON.parse(localStorage.getItem(KEY)||'[]');const byId=new Map(prior.filter(x=>x&&x.id).map(x=>[x.id,x]));for(const g of data){const old=byId.get(g.id);if(old&&old.cover&&!g.cover)g.cover=old.cover;if(old&&old.coverRegion&&!g.coverRegion)g.coverRegion=old.coverRegion;}}catch(e){}data=mergeDuplicateCatalogEntries(data);persistCatalog();render()};
 let appToastTimer;function showAppToast(title,detail=''){const el=$('appToast');if(!el)return;el.innerHTML='✓ '+esc(title)+(detail?'<small>'+esc(detail)+'</small>':'');el.classList.add('show');clearTimeout(appToastTimer);appToastTimer=setTimeout(()=>el.classList.remove('show'),4200)}
@@ -812,75 +1005,22 @@ const VERIFIED_GAME_METADATA={
 
 };
 
-const VERIFIED_GAME_PRICES={
- "Lara Croft: The Angel of Darkness":{loose:3.77,cib:4.10,source:"Gamevaro · PAL · quotazioni eBay/PriceCharting; 95 riferimenti loose e 19 CIB · https://gamevaro.com/games/ps2/ps2-lara-croft-tomb-raider-the-angel-of-darkness",confidence:"Media"},
- "Il Padrino":{loose:7.53,case:11.87,cib:10.85,sealed:45.83,source:"Gamevaro · The Godfather PAL · valori per condizione da vendite monitorate · https://gamevaro.com/games/ps2/ps2-the-godfather",confidence:"Media"},
- "Freedom Fighters":{loose:4.44,cib:4.46,source:"Gamevaro · PAL · vendite monitorate; confronto PriceCharting PAL · https://gamevaro.com/games/ps2/ps2-freedom-fighters",confidence:"Media"},
- "Godzilla: Save the Earth":{loose:15.03,case:11.33,cib:15.66,sealed:114.32,source:"Gamevaro · PAL · vendite concluse/PriceCharting; escluso il valore NTSC-U, molto più alto · https://gamevaro.com/games/ps2/ps2-godzilla-save-the-earth",confidence:"Media"},
- "Duel Masters":{loose:4.50,case:7.50,cib:8.50,source:"PriceCharting · PAL · confronto storico vendite concluse; valore arrotondato in euro · https://www.pricecharting.com/game/pal-playstation-2/duel-masters",confidence:"Bassa"},
- "This Is Football 2004":{loose:2,case:3,cib:4.5,sealed:10,source:"PriceCharting · PAL · vendite concluse; corretto il precedente valore anomalo da annunci · https://www.pricecharting.com/game/pal-playstation-2/this-is-football-2004",confidence:"Media"},
- "Pro Evolution Soccer 2013":{cib:15,source:"GameCollecting · PAL · vendite recenti e fascia di mercato; stima prudenziale rispetto agli annunci · https://gamecollecting.app/games/playstation-2/pro-evolution-soccer-2013/eu",confidence:"Media"},
- "Hitman: Contracts":{loose:4.59,case:4.23,cib:5.22,sealed:44.65,source:"Gamevaro · PAL · valori basati su vendite concluse · https://gamevaro.com/games/ps2/ps2-hitman-contracts",confidence:"Media"},
- "The Sims 2":{loose:5.08,case:7.14,cib:5.88,sealed:29.73,source:"Gamevaro · PAL · valori per condizione da PriceCharting e vendite monitorate · https://gamevaro.com/games/ps2/ps2-the-sims-2",confidence:"Media"},
- "The Simpsons Game":{loose:5.47,case:12.37,cib:11.25,sealed:18.57,source:"Gamevaro · PAL · prezzi separati dalla versione NTSC-U · https://gamevaro.com/games/ps2/ps2-the-simpsons-game",confidence:"Media"},
- "Il Signore degli Anelli: La Compagnia dell’Anello":{loose:7.24,case:12.08,cib:10.01,sealed:44.21,source:"Gamevaro · PAL · valori basati su vendite concluse · https://gamevaro.com/games/ps2/ps2-lord-of-the-rings-fellowship-of-the-ring",confidence:"Media"},
- "Il Signore degli Anelli: Le Due Torri":{loose:12.76,case:12.28,cib:14.09,source:"Gamevaro · PAL · CIB basato su campione limitato; stima da trattare con cautela · https://gamevaro.com/games/ps2/ps2-lord-of-the-rings-two-towers",confidence:"Bassa"},
- "Black":{loose:6.5,cib:8.0,sealed:18.0,source:"PriceCharting PAL + Cibby release Italy; riferimento prudenziale arrotondato in euro, variabile per edizione · https://www.pricecharting.com/game/pal-playstation-2/black · https://cibby.app/games/black-ps2/",confidence:"Bassa"},
- "Tom Clancy's Splinter Cell: Double Agent":{loose:3.2,case:4.2,cib:5.0,sealed:12.1,ask:6.9,floor:4.5,source:"Ricerca 15/12/2026: PriceCharting PAL PS2 $3,46 loose, $5,36 completo e $13 nuovo; storico vendite eBay include una copia italiana completa venduta a $14,99 (19/05/2026), ma altre vendite PAL complete sono spesso inferiori. CIB prudenziale €5 circa; prezzo annuncio consigliato €6,90.",confidence:"Media"},
- "Crash Twinsanity":{cib:14.5,source:"Media prudenziale tra GamePriceFeed (campione ridotto) e Full Set PS2 PAL · https://gamepricefeed.com/it/game/ps2/crash-twinsanity",confidence:"Bassa"}
-,
-  "Mercenaries 2: Inferno di Fuoco": {loose:7.5,case:8.2,cib:8.9,sealed:19.8,ask:10.9,floor:7.5,source:"Ricerca 15/12/2026: PriceCharting PAL PS2 $8,86 loose e $9,19 completo; Gamevaro registra vendite PAL a €7,30 loose e €9,99 completo (10/08/2026). eBay.it ha una vendita PAL ITA completa a $12,92 (26/07/2025) e un annuncio attuale a €12,98, prezzo richiesto. Prezzo annuncio consigliato €10,90.",confidence:"Media"},
-  "Medal of Honor: Vanguard": {"loose":3.5,"case":4.5,"cib":5.5,"sealed":10,"source":"Vendite concluse PAL recenti GameCollecting: Vinted ITA €4,37 (25/11), eBay completo €7,86 (24/11), altri PAL spesso €3–5; conferma precedente mediana eBay ITA circa €14 su campione molto piccolo (2 vendite). Prezzo CIB prudenziale €5,50. https://gamecollecting.app/games/playstation-2/medal-of-honor-vanguard/eu","confidence":"Media"},
-  "Ace Combat: Squadron Leader": {loose:12.4,case:13.4,cib:14.4,sealed:33.5,ask:14.9,floor:10.5,source:"Ricerca 15/12/2026: PriceCharting PAL PS2 $13,31 loose, $14,40 con scatola e $15,49 completo; vendite concluse eBay PAL nel 2026 mostrano ampia variabilità, da circa $5 a oltre $24 secondo completezza e condizione. CIB convertito circa €14,40; prezzo annuncio consigliato €14,90.",confidence:"Media"},
-  "Medal of Honor: European Assault": {"loose":4,"case":6,"cib":9,"sealed":15.5,"source":"Confronto vendite PAL/ITA eBay/Vinted già consultate: fascia realistica circa €7–12 per standard completa; Platinum italiana rilevata a 15,46 USD (non applicata automaticamente alla standard). Prezzo CIB prudenziale €9. https://www.ebay.it/ · https://www.vinted.it/","confidence":"Media-bassa"},
-  "SOCOM 3: U.S. Navy SEALs": {loose:4.6,case:5.2,cib:6.5,sealed:16.5,ask:7.9,floor:5,source:"Ricerca 15/12/2026: PriceCharting PAL PS2 $4,91 loose e $7,57 completo; Gamevaro riporta CIB PAL €5,36 su 25 vendite e vendite PAL recenti PriceCharting a €6,49 (10/08/2026). Un esemplare italiano completo è stato venduto a $17,02 (13/07/2026), dato alto rispetto alla media. Prezzo annuncio consigliato €7,90.",confidence:"Media"},
-  "SOCOM II: U.S. Navy SEALs": {loose:4.2,case:4.5,cib:5.0,sealed:15.2,ask:5.9,floor:3.9,source:"Ricerca 15/12/2026: PriceCharting PAL PS2 $4,56 loose e $5,22 completo; CollectHub PAL Europe indica $4,40 loose e $5,18 CIB. Retro Index PAL Spagna valuta la copia completa €6, ma non è la stessa edizione nazionale. Prezzo annuncio consigliato PAL generico €5,90; verificare lingua/edizione italiana.",confidence:"Media"},
-
- "Black":{loose:6.5,cib:8.0,sealed:18.0,source:"PriceCharting PAL + Cibby release Italy; riferimento prudenziale arrotondato in euro, variabile per edizione · https://www.pricecharting.com/game/pal-playstation-2/black · https://cibby.app/games/black-ps2/",confidence:"Bassa"},
- "Tom Clancy's Splinter Cell: Double Agent":{loose:3.2,case:4.2,cib:5.0,sealed:12.1,ask:6.9,floor:4.5,source:"Ricerca 15/12/2026: PriceCharting PAL PS2 $3,46 loose, $5,36 completo e $13 nuovo; storico vendite eBay include una copia italiana completa venduta a $14,99 (19/05/2026), ma altre vendite PAL complete sono spesso inferiori. CIB prudenziale €5 circa; prezzo annuncio consigliato €6,90.",confidence:"Media"}};
 function applyVerifiedGamePrices(games){
- const revision="2026-12-15-market-v5";
  const roundHalf=v=>Math.round(Number(v)*2)/2;
  for(const g of games){
-  const key=String(g.title||"").replace(/\s*\(copia\s*\d+\)$/i,"").trim();
-  if(g.priceRevision===revision)continue;
-  if(g.title==="Max Payne 2: The Fall of Max Payne"&&g.platform!=="PlayStation 2"){
-   delete g.marketPotential;delete g.priceLoose;delete g.priceCase;delete g.priceCIB;delete g.priceNew;delete g.priceSource;delete g.priceConfidence;delete g.priceCheckedAt;
-   g.ask=0;g.floor=0;g.priceRevision=revision;continue;
-  }
-  const m=VERIFIED_GAME_PRICES[key];
-  if(m){
-   if(m.cib!=null)g.marketPotential=m.cib;
-   if(m.loose!=null)g.priceLoose=m.loose;
-   if(m.case!=null)g.priceCase=m.case;
-   if(m.cib!=null)g.priceCIB=m.cib;
-   if(m.sealed!=null)g.priceNew=m.sealed;
-   g.priceSource=m.source;g.priceConfidence=m.confidence;
-  }else if(Number(g.marketPotential)>0){
-   if(String(g.priceSource||"").includes("Full Set PS2 PAL")){
-    const previousCib=Number(g.priceCIB||0);
-    const base=Number(g.marketPotential);
-    g.marketPotential=previousCib>0?Math.round(((base+previousCib)/2)*100)/100:base;
-    g.priceCIB=g.marketPotential;
-    g.priceConfidence="Bassa";
-    g.priceSource=String(g.priceSource)+" · media prudenziale con eventuale valore CIB precedente; budget eBay indicativo, non sempre vendita conclusa.";
-   }else if(g.priceCIB==null||g.priceCIB===""){
-    g.priceCIB=Number(g.marketPotential);
-   }
-   if(!g.priceConfidence)g.priceConfidence="Media";
-  }else if(Number(g.priceCIB)>0){
-   g.marketPotential=Number(g.priceCIB);
-  }
+  const key=(g.platform==='PlayStation 4'&&String(g.title||'').trim().toLowerCase()==='watch dogs')?'watch-dogs-ps4':g.id;
+  const price=PRICE_DATABASE_BY_ID[key];
+  if(!price)continue;
+  Object.assign(g,price);
   const base=Number(g.marketPotential||g.priceCIB||0);
-  if(m&&Number(m.ask)>0)g.ask=Number(m.ask);
-  else if(Number.isFinite(base)&&base>0)g.ask=roundHalf(base*1.05);
-  if(m&&Number(m.floor)>0)g.floor=Number(m.floor);
-  else if(Number.isFinite(base)&&base>0)g.floor=roundHalf(base*0.85);
-  if(g.priceSource)g.priceCheckedAt="2026-12-15";
-  g.priceRevision=revision;
+  if(Number(price.ask)>0)g.ask=Number(price.ask);
+  else if(base>0)g.ask=roundHalf(base*1.05);
+  if(Number(price.floor)>0)g.floor=Number(price.floor);
+  else if(base>0)g.floor=roundHalf(base*0.85);
+  g.priceCheckedAt=price.priceCheckedAt||PRICE_DATABASE_VERSION;
+  g.priceRevision=PRICE_DATABASE_VERSION;
  }
 }
-
 function applyVerifiedGameMetadata(games){
  for(const g of games){
   const key=String(g.title||'').replace(/\s*\(copia\s*\d+\)$/i,'');
@@ -911,7 +1051,7 @@ function renderCatalog(){const q=($('catalogSearch')?.value||'').toLowerCase();c
 function populateGenres(){const sel=$('catalogGenre');if(!sel)return;const chosen=sel.value;const genres=[...new Set(data.flatMap(g=>g.genres||[]))].sort();sel.innerHTML='<option value="">Tutti i generi</option>'+genres.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join('');sel.value=chosen;}
 function renderPrices(){const q=($('priceSearch')?.value||'').toLowerCase();const games=data.filter(g=>(g.title+' '+(g.genres||[]).join(' ')).toLowerCase().includes(q));$('priceRows').innerHTML=games.map(g=>'<tr><td><b>'+esc(g.title)+'</b><br><span class="muted">'+esc(g.platform)+'</span></td><td>'+esc((g.genres||[]).join(', ')||'—')+'</td><td>'+priceCell(g.priceLoose)+'</td><td>'+priceCell(g.priceCase)+'</td><td>'+priceCell(g.priceCIB)+'</td><td>'+priceCell(g.priceNew)+'</td><td>'+(g.priceCheckedAt?esc(g.priceCheckedAt):'Da verificare')+'<br><button onclick="openGame(\''+g.id+'\')">Aggiorna</button></td></tr>').join('')}
 function priceCell(v){return v!=null&&v!==''?euro(v):'—'}
-async function initCatalog(){const ps2=data.filter(g=>g.platform==='PlayStation 2');applyLocalGameDescriptions(ps2);applyVerifiedGameMetadata(ps2);applyVerifiedGamePrices(ps2);persistCatalog();
+async function initCatalog(){const ps2=data.filter(g=>g.platform==='PlayStation 2');applyLocalGameDescriptions(ps2);applyVerifiedGameMetadata(ps2);applyVerifiedGamePrices(data);persistCatalog();
 const firstCoverOverrides={
 'Black (copia 2)':'https://images.launchbox-app.com/4af679f0-f786-4fb3-b297-1098dea64406.jpg',
 
