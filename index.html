@@ -85,7 +85,8 @@ function mergeDuplicateCatalogEntries(items){
  return result;
 }
 const customItems=data.filter(x=>x&&x.id&&!seedIds.has(x.id));
-data=restoredSeed.concat(customItems);\ndata=mergeDuplicateCatalogEntries(data);
+data=restoredSeed.concat(customItems);
+data=mergeDuplicateCatalogEntries(data);
 localStorage.setItem(KEY,JSON.stringify(data));
 localStorage.setItem('rgm_catalog_seeded_v1','1');const $=id=>document.getElementById(id);const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);const save=()=>{try{const prior=JSON.parse(localStorage.getItem(KEY)||'[]');const byId=new Map(prior.filter(x=>x&&x.id).map(x=>[x.id,x]));for(const g of data){const old=byId.get(g.id);if(old&&old.cover&&!g.cover)g.cover=old.cover;if(old&&old.coverRegion&&!g.coverRegion)g.coverRegion=old.coverRegion;}}catch(e){}data=mergeDuplicateCatalogEntries(data);localStorage.setItem(KEY,JSON.stringify(data));render()};
 function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));['inventory','catalog','prices','add','sales','backup','admin'].forEach(x=>$(x).classList.toggle('hidden',x!==t));}
