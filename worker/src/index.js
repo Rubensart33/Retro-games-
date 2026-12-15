@@ -1,6 +1,7 @@
 const ALLOWED_ORIGIN = "https://rubensart33.github.io";
 const MAX_IMAGE_CHARS = 10 * 1024 * 1024;
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
+const CLOUDFLARE_VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
 const RESULT_SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -48,9 +49,9 @@ export default {
         }
       });
     }
-    if (request.method === "GET") return json({ ok: true, service: "Retro Game Market AI", configured: Boolean(env.GEMINI_API_KEY), model: GEMINI_MODELS[0], fallbackModels: GEMINI_MODELS, platforms: "multi-platform" });
+    if (request.method === "GET") return json({ ok: true, service: "Retro Game Market AI", configured: Boolean(env.GEMINI_API_KEY || env.AI), geminiConfigured: Boolean(env.GEMINI_API_KEY), cloudflareAiConfigured: Boolean(env.AI), model: GEMINI_MODELS[0], fallbackModels: [...GEMINI_MODELS, CLOUDFLARE_VISION_MODEL], platforms: "multi-platform" });
     if (request.method !== "POST") return json({ error: "Metodo non supportato. Usa GET per lo stato o POST per analizzare una foto." }, 405);
-    if (!env.GEMINI_API_KEY) return json({ ok: false, code: "MISSING_GEMINI_API_KEY", error: "Backend non configurato: manca il secret GEMINI_API_KEY su Cloudflare. Aggiungilo in Workers & Pages > retro-game-market-ai > Settings > Variables and Secrets e fai Deploy." }, 503);
+    if (!env.GEMINI_API_KEY && !env.AI) return json({ ok: false, code: "NO_AI_PROVIDER", error: "Nessun provider AI configurato. Configura Gemini oppure il binding Workers AI." }, 503);
 
     let body;
     try { body = await request.json(); }
@@ -122,8 +123,29 @@ export default {
           return json({ error: message, model, code: status === 400 ? "INVALID_REQUEST" : "UPSTREAM_ERROR" }, 502);
         }
       }
-      if (!result) return json({ error: lastError || "Nessun modello Gemini disponibile in questo momento.", code: "ALL_MODELS_UNAVAILABLE", attemptedModels: GEMINI_MODELS }, 502);
-      return json({ ok: true, result, model: activeModel, fallbackUsed: activeModel !== GEMINI_MODELS[0] });
+      if (!result && env.AI) {
+        try {
+          const vision = await env.AI.run(CLOUDFLARE_VISION_MODEL, {
+            task: "query",
+            image: imageData,
+            question: prompt + " Restituisci esclusivamente un oggetto JSON valido con i campi title, platform, region, language, product_code, edition, confidence, observations, needs_disc_photo, additional_photos. Non aggiungere markdown."
+          });
+          const answer = typeof vision === "string" ? vision : (vision?.answer || vision?.response || vision?.description || vision?.text || "");
+          const cleaned = String(answer).replace(/^```(?:json)?/i, "").replace(/```$/,"").trim();
+          const jsonStart = cleaned.indexOf("{");
+          const jsonEnd = cleaned.lastIndexOf("}");
+          if (jsonStart >= 0 && jsonEnd > jsonStart) {
+            result = JSON.parse(cleaned.slice(jsonStart, jsonEnd + 1));
+            activeModel = CLOUDFLARE_VISION_MODEL;
+          } else {
+            lastError = "Workers AI ha restituito una risposta non strutturata.";
+          }
+        } catch (error) {
+          lastError = "Gemini e Workers AI non disponibili: " + (error?.message || "errore provider");
+        }
+      }
+      if (!result) return json({ error: lastError || "Nessun modello AI disponibile in questo momento.", code: "ALL_MODELS_UNAVAILABLE", attemptedModels: [...GEMINI_MODELS, ...(env.AI ? [CLOUDFLARE_VISION_MODEL] : [])] }, 502);
+      return json({ ok: true, result, model: activeModel, fallbackUsed: activeModel !== GEMINI_MODELS[0], provider: activeModel === CLOUDFLARE_VISION_MODEL ? "Cloudflare Workers AI" : "Google Gemini" });
     } catch {
       return json({ error: "Errore di collegamento a Gemini. Riprova tra poco." }, 502);
     }
