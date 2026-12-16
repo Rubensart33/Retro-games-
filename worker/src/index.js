@@ -212,11 +212,11 @@ export default {
       if(title.length<3)return json({ok:false,error:"Titolo non sufficiente per cercare quotazioni."},400);
       if(!env.COMPSAPI_KEY)return json({ok:false,code:"MISSING_COMPSAPI_KEY",error:"Motore prezzi non ancora collegato: manca il secret COMPSAPI_KEY. Il riconoscimento AI funziona separatamente."},503);
       const query=[title,platform==="PlayStation 2"?"PS2":platform,region==="PAL"?"PAL":""].filter(Boolean).join(" ");
-      const headers={"X-API-Key":env.COMPSAPI_KEY,"User-Agent":"RetroGameMarket/1.0"};
+      const headers={"Authorization":"Bearer "+env.COMPSAPI_KEY,"User-Agent":"RetroGameMarket/1.0"};
       const soldUrl=new URL("https://api.compsapi.com/v1/sold");
       soldUrl.search=new URLSearchParams({q:query,site:"IT",days:"365",size:"100",best_offer:"1",native_price:"1",stats:"1",exclude:"ai_junk"}).toString();
       const soldResponse=await fetch(soldUrl,{headers});
-      if(!soldResponse.ok)return json({ok:false,code:"MARKET_API_ERROR",error:"Il servizio quotazioni eBay ha risposto HTTP "+soldResponse.status},502);
+      if(!soldResponse.ok){const detail=await soldResponse.text().catch(()=>"");const limited=soldResponse.status===429;return json({ok:false,code:limited?"MARKET_RATE_LIMIT":"MARKET_API_ERROR",error:"CompsAPI/eBay ha risposto HTTP "+soldResponse.status,detail:detail.slice(0,500),retryAfter:soldResponse.headers.get("Retry-After")||null},limited?429:502);}
       const sold=await soldResponse.json();
       const norm=v=>String(v||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
       const wanted=norm(title).split(" ").filter(w=>w.length>2);
