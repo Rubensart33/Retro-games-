@@ -6,11 +6,11 @@ Backend privato per il riconoscimento fotografico multipiattaforma, la ricerca w
 Usa Google Gemini Developer API, modello `gemini-2.5-flash`. Il modello supporta immagini e output JSON strutturato. L'accesso gratuito dipende dai limiti e dall'idoneità dell'account Google AI Studio; oltre i limiti o dopo l'attivazione di un piano a pagamento possono applicarsi costi. Controllare sempre la pagina ufficiale dei prezzi prima di abilitare il billing.
 
 ## Deploy da Cloudflare
-1. Creare un Worker chiamato `retro-game-market-ai`.
+1. Creare un Worker chiamato `game-retro-market`.
 2. Incollare il contenuto di `src/index.js` nell'editor del Worker e fare Deploy.
 3. In **Settings → Variables and Secrets**, aggiungere un secret chiamato `GEMINI_API_KEY` con la chiave generata in Google AI Studio.
 4. Salvare e fare redeploy se richiesto.
-5. Copiare l'URL pubblico `https://retro-game-market-ai.<account>.workers.dev` nel campo "Indirizzo server AI" della scheda Scanner dell'app.
+5. Copiare l'URL pubblico `https://game-retro-market.<account>.workers.dev` nel campo "Indirizzo server AI" della scheda Scanner dell'app.
 
 Non inserire mai la chiave API nel codice del sito, in GitHub o nel campo endpoint dell'app.
 
