@@ -1120,6 +1120,7 @@ async function enrichScannedGame(g){
   if(response.ok&&payload.ok&&payload.found){
    g.soldMedian=payload.soldMedian||0;g.soldP25=payload.soldP25||0;g.soldP75=payload.soldP75||0;g.soldCount=payload.soldCount||0;g.activeMedian=payload.activeMedian||0;g.activeCount=payload.activeCount||0;
    g.marketPotential=payload.marketValue||0;g.floor=payload.soldP25||g.floor||0;
+   if(g.condition==="Da verificare"&&/senza manuale|manuale assente|no manuale|manuali assenti/i.test(g.notes||""))g.condition="Senza manuale";
    const conditionFactors={"Completo":1,"Senza manuale":0.85,"Solo disco":0.65,"Da verificare":0.75,"Da testare":0.5,"Difettoso":0};
    const conditionFactor=conditionFactors[g.condition]??0.75;
    g.ask=Math.round((Number(payload.soldMedian||payload.marketValue||0)*conditionFactor*0.95)*100)/100;
