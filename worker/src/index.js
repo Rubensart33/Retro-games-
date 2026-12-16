@@ -299,9 +299,9 @@ export default {
         lastError = message;
         // Move to the next compatible model only for retired/unavailable models,
         // quota/rate-limit exhaustion, or temporary upstream failures.
-        if (![404, 408, 429, 500, 502, 503, 504].includes(status)) {
-          return json({ error: message, model, code: status === 400 ? "INVALID_REQUEST" : "UPSTREAM_ERROR" }, 502);
-        }
+        // Anche gli errori non temporanei di Gemini devono lasciare spazio al
+        // fallback indipendente Workers AI (ad esempio chiave/modello/schema non accettati).
+        // L'errore originale viene conservato se anche il fallback non riesce.
       }
       if (!result && env.AI) {
         try {
