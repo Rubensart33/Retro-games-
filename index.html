@@ -468,11 +468,23 @@ function normalizeGameMatch(value){
 }
 function mergeDuplicateCatalogEntries(items){
  const removed=new Set();
+ // Black: 3 copie fisiche confermate. rgm0100 è una vecchia riga duplicata, non una quarta copia.
+ const blackIds=['rgm0031','rgm0100','rgm0136','rgm0137'];
+ const blackRows=items.filter(x=>x&&blackIds.includes(x.id)&&x.platform==='PlayStation 2');
+ const blackPrimary=blackRows.find(x=>x.id==='rgm0031')||blackRows[0];
+ if(blackPrimary){
+  blackPrimary.title='Black';blackPrimary.qty=3;blackPrimary.status='Disponibile';
+  blackPrimary.cost=(3.148148148148148+7+7)/3;
+  blackPrimary.aliasIds=[...new Set(blackIds)];
+  blackPrimary.condition='Da verificare · 1 copia precedente, 2 complete';
+  blackPrimary.notes='Inventario consolidato: 3 copie fisiche di Black. Una copia dal lotto PS2 Slim (costo allocato €3,15; completezza da verificare) e due copie acquistate il 16/12/2026 a €7,00 ciascuna, complete di disco e manuale. Costo medio unitario circa €5,72.';
+  for(const row of blackRows)if(row.id!==blackPrimary.id)removed.add(row.id);
+ }
  const byKey=new Map();
- for(const item of items.filter(Boolean)){
-  const key=normalizeGameMatch(item.title)+'|'+normalizeGameMatch(item.platform);
-  if(!normalizeGameMatch(item.title)||!normalizeGameMatch(item.platform))continue;
-  const primary=byKey.get(key);
+ for(const item of items.filter(x=>x&&!removed.has(x.id))){
+  const titleKey=normalizeGameMatch(item.title),platformKey=normalizeGameMatch(item.platform);
+  if(!titleKey||!platformKey)continue;
+  const key=titleKey+'|'+platformKey,primary=byKey.get(key);
   if(!primary){byKey.set(key,item);continue;}
   if(primary.status==='Catalogo'&&item.status!=='Catalogo'){byKey.set(key,item);removed.add(primary.id);continue;}
   if(item.status==='Catalogo'&&primary.status!=='Catalogo'){removed.add(item.id);continue;}
@@ -483,10 +495,7 @@ function mergeDuplicateCatalogEntries(items){
   primary.aliasIds=[...new Set([...(primary.aliasIds||[primary.id]),...(item.aliasIds||[item.id])])];
   if(item.cover&&!primary.cover)primary.cover=item.cover;
   if(item.notes&&item.notes!==primary.notes&&!String(primary.notes||'').includes(item.notes))primary.notes=(primary.notes?primary.notes+'\n\n':'')+'Dettagli altra copia: '+item.notes;
-  if(item.condition&&item.condition!==primary.condition){
-   const conditions=[...new Set([...(String(primary.condition||'').split(' · ')),item.condition])];
-   primary.condition=conditions.join(' · ');
-  }
+  if(item.condition&&item.condition!==primary.condition)primary.condition=[...new Set([...(String(primary.condition||'').split(' · ')),item.condition])].join(' · ');
   for(const [k,v] of Object.entries(item))if((primary[k]===undefined||primary[k]===''||primary[k]===null||primary[k]===0)&&v!==undefined&&v!==''&&v!==null)primary[k]=v;
   removed.add(item.id);
  }
