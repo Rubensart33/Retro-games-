@@ -1176,7 +1176,7 @@ async function enrichScannedGame(g){
   }
  }catch(error){console.warn("Metadati catalogo non disponibili per",g.title,error);}
  try{
-  const endpoint=(localStorage.getItem("rgm_ai_scanner_endpoint_v1")||"https://retro-game-market-ai.rubini-marco96.workers.dev").replace(/\/$/,"");
+  const endpoint=(localStorage.getItem("rgm_ai_scanner_endpoint_v1")||"https://game-retro-market.rubini-marco96.workers.dev").replace(/\/$/,"");
   const response=await fetch(endpoint+"/market-price",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({title:g.title,platform:g.platform,region:g.region||""})});
   const payload=await response.json();
   if(response.ok&&payload.ok&&payload.found){
@@ -1200,7 +1200,7 @@ window.saveGamePrices=id=>{const g=data.find(x=>x.id===id);if(!g)return;g.priceL
 const gradeFactors={'A+':1.15,'A':1.08,'B':1,'C':0.82,'D':0.55,'NT':0.70};
 window.updateGradeEstimate=()=>{const pkg=$('pPackage')?.value||'loose';const grade=$('pGrade')?.value||'B';const field={loose:'pLoose',case:'pCase',cib:'pCIB',new:'pNew'}[pkg];const base=Number($(field)?.value);const out=$('pEstimate');if(!out)return;if(!$(field)?.value||!Number.isFinite(base)||base<=0){out.value='Inserisci un prezzo base';return;}if(pkg==='new'){out.value=euro(base)+' · sigillato';return;}out.value=euro(base*gradeFactors[grade])+' · coefficiente '+Math.round(gradeFactors[grade]*100)+'%';};
 const scannerEndpointKey='rgm_ai_scanner_endpoint_v1';
-$('scannerEndpoint').value=localStorage.getItem(scannerEndpointKey)||'https://retro-game-market-ai.rubini-marco96.workers.dev';
+$('scannerEndpoint').value=localStorage.getItem(scannerEndpointKey)||'https://game-retro-market.rubini-marco96.workers.dev';
 $('scannerEndpoint').addEventListener('change',()=>localStorage.setItem(scannerEndpointKey,$('scannerEndpoint').value.trim().replace(/\/$/,'')));
 $('scannerCamera').onclick=()=> $('scannerPhoto').click();
 $('scannerPhoto').addEventListener('change',e=>{
