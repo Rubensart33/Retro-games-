@@ -1,4 +1,4 @@
-const CACHE="grm-shop-v2";
+const CACHE="grm-shop-v3";
 const CORE=["./","./index.html","./catalog.json","./manifest.webmanifest"];
 
 self.addEventListener("install",event=>{
