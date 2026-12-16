@@ -11,7 +11,7 @@ Game Retro Market — gestionale web per inventario, acquisti, vendite e margini
 
 I dati sono salvati localmente nel browser del dispositivo. Usa Backup per esportare regolarmente il file JSON. Questa versione non carica automaticamente gli annunci sui marketplace e non sincronizza i dati tra dispositivi.
 
-Aggiornamento: pubblicazione configurata tramite GitHub Pages da `main` / root.
+Aggiornamento: pubblicazione configurata tramite GitHub Pages da `main` / root. URL pubblico: https://rubensart33.github.io/Retro-games-/
 
 
 ## Scanner AI (backend in preparazione)
