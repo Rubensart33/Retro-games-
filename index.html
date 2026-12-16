@@ -1237,7 +1237,7 @@ initCatalog();
  const pending=[...groups.values()].filter(group=>group.some(g=>!g.soldMedian&&!g.scannerEnrichmentAttempted&&(!g.priceRetryAfter||Date.now()>=Number(g.priceRetryAfter))));
  let done=0;
  for(const group of pending){
-  const primary=group[0];
+  const primary=group.find(g=>!g.soldMedian&&!g.scannerEnrichmentAttempted&&(!g.priceRetryAfter||Date.now()>=Number(g.priceRetryAfter)))||group[0];
   await enrichScannedGame(primary);
   const fields=["soldMedian","soldP25","soldP75","soldCount","activeMedian","activeCount","marketPotential","floor","ask","priceLoose","priceCase","priceCIB","priceNew","priceSource","priceCheckedAt","priceConfidence","priceLookupNote","priceRetryAfter","scannerEnrichmentAttempted"];
   for(const copy of group.slice(1)){for(const field of fields){if(primary[field]!==undefined)copy[field]=primary[field];}}
