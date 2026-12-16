@@ -20,6 +20,88 @@ footer{padding:35px 0;background:#211b18;color:#b9aa9b}.footer-row{display:flex;
 .modal{position:fixed;inset:0;background:#17110ed9;z-index:30;display:none;align-items:flex-end;justify-content:center}.modal.open{display:flex}.sheet{background:var(--paper);width:min(600px,100%);max-height:90vh;overflow:auto;padding:24px;color:var(--ink);border-radius:14px 14px 0 0}.sheet h2{font:700 25px 'Space Grotesk';margin:0 0 15px}.close{float:right;border:1px solid var(--line);background:transparent;padding:8px 12px}.cartrow{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:8px}.qty button{border:1px solid var(--line);background:white;padding:5px 10px}.total{display:flex;justify-content:space-between;font:700 22px 'Space Grotesk';padding:18px 0}.checkout{display:grid;gap:9px}.checkout h3{font:700 15px 'Space Grotesk';margin:8px 0}.checkout input{padding:13px;border:1px solid var(--line);background:white}.checkout .primary{border:0}.notice{font-size:10px;color:var(--muted);line-height:1.6}.empty{grid-column:1/-1;padding:30px;text-align:center;color:var(--muted);background:var(--white)}
 @media(max-width:850px){.nav{gap:15px}.navlinks{gap:14px}.hero-inner{grid-template-columns:1fr .8fr}.hero-art{transform:scale(.88)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.benefit-row{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.wrap{width:min(100% - 28px,1180px)}.announcement{font-size:9px}.nav{height:64px}.navlinks{display:none}.brandname{font-size:15px}.hero{padding:38px 0 25px}.hero-inner{display:block}.hero h1{font-size:47px;letter-spacing:-2.8px}.hero-art{min-height:245px;transform:scale(.82);margin:-4px -25px -20px}.sun{width:240px;height:240px}.console{width:315px;height:185px}.controller{left:4%}.benefit-row{gap:13px;padding:17px 0}.benefit{font-size:10px}.benefit i{width:30px;height:30px}.section{padding:40px 0}.section-head{display:block}.section-head p{margin-top:9px}.categories{grid-template-columns:repeat(2,1fr);gap:9px}.category{min-height:120px;padding:14px}.tools{grid-template-columns:1fr;gap:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cover{height:155px;padding:10px}.placeholder{width:85px;height:116px;font-size:10px}.info{padding:10px}.name{font-size:12px;min-height:32px}.price{font-size:18px}.add{padding:10px 5px;font-size:9px}.story-inner,.footer-row{display:block}.story .primary{margin-top:12px}.footer-row a{display:inline-block;margin-top:8px}}
+
+/* RETRO FUTURE / 8-BIT THEME */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{--ink:#071323;--paper:#081426;--cream:#0d2038;--rust:#00e5ff;--orange:#ffe45c;--muted:#9bb4cc;--line:#244664;--white:#10243d;--green:#00e5ff}
+body{background:var(--paper);color:#eaf7ff;font-family:'Rajdhani',sans-serif;font-size:16px;background-image:linear-gradient(#0b2440 1px,transparent 1px),linear-gradient(90deg,#0b2440 1px,transparent 1px);background-size:32px 32px}
+.announcement{background:#ffe45c;color:#081426;font:700 10px 'Orbitron',sans-serif;letter-spacing:1.6px}
+header{background:#050d1b;border-bottom:1px solid #00e5ff;box-shadow:0 5px 25px #00d9ff22}
+.brandmark{border-radius:3px;background:#ffe45c;color:#071323;box-shadow:4px 4px 0 #00e5ff}
+.brandname{font:700 18px 'Press Start 2P',monospace;color:#ffe45c;letter-spacing:-1px;text-shadow:3px 3px 0 #006d9c,0 0 14px #00e5ff}
+.brandname small{font:700 9px 'Orbitron',sans-serif;color:#00e5ff;letter-spacing:2px}
+.navlinks a{color:#c7eaff;font-family:'Orbitron',sans-serif;font-size:10px}
+.navlinks a:hover{color:#ffe45c}
+.cartbtn{border:1px solid #00e5ff;color:#eaf7ff;border-radius:3px;font:700 10px 'Orbitron',sans-serif}
+.cartbtn b{color:#ffe45c}
+.hero{padding:58px 0 52px;background:radial-gradient(ellipse at 75% 45%,#123b62 0%,#0a1a30 45%,#071323 100%);border-bottom:1px solid #00e5ff;position:relative}
+.hero:before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#00e5ff08 4px 5px);opacity:.65}
+.hero-inner{position:relative;z-index:1}
+.kicker,.eyebrow{font:700 10px 'Orbitron',sans-serif;color:#00e5ff;letter-spacing:2px}
+.hero h1{font:900 clamp(34px,5vw,62px)/1.12 'Press Start 2P',monospace;letter-spacing:-3px;color:#f2fbff;text-shadow:4px 4px 0 #07517b,0 0 22px #00dfff55}
+.hero h1 em{color:#ffe45c;text-shadow:4px 4px 0 #8e5c00,0 0 20px #ffe45c66}
+.hero p{color:#b7d1e8;font-size:17px}
+.primary,.secondary{border-radius:2px;font:700 10px 'Orbitron',sans-serif;letter-spacing:.5px;padding:15px 18px}
+.primary{background:#ffe45c;color:#071323;border:2px solid #ffe45c;box-shadow:4px 4px 0 #00e5ff}
+.primary:hover{background:#00e5ff;border-color:#00e5ff;color:#061323}
+.secondary{border:1px solid #00e5ff;color:#dffaff;background:#08182b}
+.hero-art .sun{background:radial-gradient(circle,#ffe45c 0 48%,#ff9b48 49% 53%,transparent 54%);filter:drop-shadow(0 0 28px #ffcf4b77)}
+.console{border:5px solid #00e5ff;border-radius:5px;background:linear-gradient(145deg,#244766,#071323);box-shadow:12px 14px 0 #ffe45c,0 0 35px #00e5ff44}
+.console:before{background:#00e5ff}.console:after{font:700 10px 'Press Start 2P';color:#ffe45c}
+.disc{border:5px solid #00e5ff;background:repeating-radial-gradient(circle,#c6f5ff 0 2px,#7fa4bc 3px 5px);box-shadow:0 0 15px #00e5ff77}
+.disc:after{background:#071323}
+.controller{border:4px solid #00e5ff;border-radius:8px;background:#142b45;box-shadow:6px 8px 0 #ffe45c}
+.controller:before{color:#ffe45c}.controller:after{color:#ff66d8}
+.sticker{background:#ff66d8;color:#071323;border:2px solid #ffe45c;box-shadow:4px 4px 0 #00e5ff;font:700 9px 'Press Start 2P';line-height:1.7}
+.benefits{background:#0b1c31;border-color:#244664}
+.benefit{color:#e6f7ff;font:700 12px 'Orbitron',sans-serif}
+.benefit i{border-radius:3px;background:#102e4c;color:#ffe45c;border:1px solid #00e5ff}
+.benefit small{color:#9bb4cc;font:500 12px 'Rajdhani',sans-serif}
+.section{background:#081426}
+.section h2{font:700 clamp(20px,3vw,30px) 'Orbitron',sans-serif;letter-spacing:-.7px;color:#f0faff}
+.section-head p{color:#a9c2d9;font-size:15px}
+.category{background:#0d2038;border:1px solid #245477;color:#eaf7ff;border-radius:2px;box-shadow:4px 4px 0 #06101d}
+.category:hover{border-color:#00e5ff;box-shadow:4px 4px 0 #ffe45c;transform:translate(-2px,-2px)}
+.category .emoji{filter:drop-shadow(0 0 7px #00e5ff55)}
+.category b{font:700 12px 'Orbitron',sans-serif}
+.category small{color:#9bb4cc;font-size:13px}
+.category:after{color:#ffe45c}
+.catalog{background:#0a1b30;border-top:1px solid #244664}
+.tools input,.tools select{background:#071323;border:1px solid #286087;color:#effaff;border-radius:2px}
+.tools input::placeholder{color:#7998b4}
+.chip{border:1px solid #286087;color:#b9d5ec;border-radius:2px;font:700 10px 'Orbitron',sans-serif}
+.chip.active{background:#00d9f5;color:#061323;border-color:#00d9f5}
+.meta{color:#9bb4cc;font:600 11px 'Orbitron',sans-serif}
+.card{background:#10243d;border:1px solid #244664;border-radius:2px;box-shadow:4px 4px 0 #050d1b}
+.card:hover{border-color:#00e5ff;box-shadow:4px 4px 0 #ffe45c,0 0 20px #00e5ff22;transform:translate(-2px,-2px)}
+.cover{background:radial-gradient(circle at center,#1c4264,#071323);border-bottom:1px solid #244664}
+.cover img{mix-blend-mode:normal;filter:drop-shadow(0 7px 8px #0009)}
+.placeholder{background:linear-gradient(145deg,#173c5b,#071323);color:#ffe45c;border:1px solid #00e5ff;box-shadow:5px 5px 0 #ff66d8;font:700 10px 'Press Start 2P';line-height:1.6}
+.tag{color:#00e5ff;font:700 9px 'Orbitron',sans-serif}
+.name{color:#f0faff;font:700 13px 'Orbitron',sans-serif}
+.sub{color:#9bb4cc;font-size:13px}
+.price{color:#ffe45c;font:700 18px 'Orbitron',sans-serif}
+.add{background:#00d9f5;color:#061323;border:1px solid #00d9f5;border-radius:2px;font:800 9px 'Orbitron',sans-serif}
+.add:hover{background:#ffe45c;border-color:#ffe45c;color:#061323}
+.add:disabled{background:#33485e;color:#879bad;border-color:#33485e}
+.story{background:#050d1b;border-top:1px solid #00e5ff;border-bottom:1px solid #244664}
+.story h2{font:700 21px/1.5 'Orbitron',sans-serif;color:#ffe45c}
+.story p{color:#b2cbe0;font-size:15px}
+.story .eyebrow{color:#00e5ff}
+footer{background:#030914;color:#9bb4cc;border-top:1px solid #00e5ff}
+.footer-row a{color:#00e5ff;font:700 11px 'Orbitron',sans-serif}
+.modal{background:#020812eF}
+.sheet{background:#0d2038;color:#eaf7ff;border:1px solid #00e5ff;border-radius:4px 4px 0 0}
+.sheet h2{font:700 19px 'Orbitron',sans-serif;color:#ffe45c}
+.close,.qty button{background:#071323;border:1px solid #286087;color:#eaf7ff;border-radius:2px}
+.cartrow{border-color:#244664}
+.total{font:700 17px 'Orbitron',sans-serif;color:#ffe45c}
+.checkout input{background:#071323;border:1px solid #286087;color:#effaff}
+.checkout input::placeholder{color:#7998b4}
+.notice,.empty{color:#9bb4cc}
+.empty{background:#10243d;border:1px dashed #286087}
+@media(max-width:600px){.hero h1{font-size:27px;line-height:1.45;letter-spacing:-1px}.brandname{font-size:11px}.brandname small{font-size:7px}.section h2{font-size:20px}.story h2{font-size:17px}.sticker{font-size:7px}}
+
 </style></head>
 <body>
 <div class="announcement">Spedizione curata · Classici da riscoprire · Passione per il retrogaming</div>
