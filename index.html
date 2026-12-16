@@ -1105,7 +1105,7 @@ async function enrichScannedGame(g){
  if(!g||g.scannerEnrichmentAttempted)return;
  g.scannerEnrichmentAttempted=true;
  try{
-  {
+  if(LB_PLATFORM_SLUGS[g.platform]){
    const normalized=cleanTitle(g.title),lookup=aliases[normalized]||normalized,key=titleKey(lookup),bucket=key[0]||"0";
    const results=await Promise.all([lbJson("covers",bucket,g.platform),lbJson("details",bucket,g.platform)]);
    const rec=findCover(g,results[0]);
@@ -1223,7 +1223,7 @@ render();
 renderPrices();
 initCatalog();
 // Arricchimento automatico degli ultimi articoli: copertine, metadati, descrizioni e prezzi venduti eBay.
-(async()=>{const ids=new Set(Array.from({length:21},(_,i)=>'rgm'+String(117+i).padStart(4,'0')));for(const g of data.filter(x=>ids.has(x.id)&&(!x.cover||!x.description||!x.priceCheckedAt)&&!x.scannerEnrichmentAttempted)){await enrichScannedGame(g);}})();
+(async()=>{const queue=data.filter(g=>!g.soldMedian&&!g.scannerEnrichmentAttempted);let done=0;for(let i=0;i<queue.length;i+=3){await Promise.all(queue.slice(i,i+3).map(g=>enrichScannedGame(g)));done=Math.min(i+3,queue.length);const status=$('catalogStatus');if(status)status.textContent='Valutazioni eBay: '+done+'/'+queue.length+' giochi verificati…';}renderPrices();render();if(queue.length){const status=$('catalogStatus');if(status)status.textContent='Ricerca eBay completata: '+queue.length+' schede elaborate. I titoli senza vendite comparabili restano senza prezzo inventato.';}})();
 const scannerAddedId=new URLSearchParams(location.search).get('scannerAdded');
 if(scannerAddedId){
  setTimeout(()=>{
