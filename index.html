@@ -529,7 +529,46 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset
 function openScanner(){window.location.href='./scanner/'}function closeScanner(){$('scannerModal').classList.add('hidden');document.body.classList.remove('scanner-modal-open')}document.addEventListener('click',event=>{if(event.target.closest('#scannerQuickAccess'))openScanner();if(event.target.closest('#scannerClose')||event.target.id==='scannerModal')closeScanner()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('scannerModal').classList.contains('hidden'))closeScanner()});
 function render(){if($('catalogGrid'))renderCatalog();const q=$('search').value.toLowerCase();const rows=data.filter(x=>(x.title+' '+x.platform).toLowerCase().includes(q));$('items').innerHTML=rows.map(x=>{const hasKnownMargin=Number(x.cost)>0&&Number(x.ask)>0&&Number(x.qty)>0;const margin=hasKnownMargin?(Number(x.ask)-Number(x.cost))*Number(x.qty):null;return '<tr><td><div class="coverline">'+(x.cover?'<img class="coverthumb" loading="lazy" src="'+esc(x.cover)+'" alt="">':'')+'<span><b>'+esc(x.title)+'</b><br><span class="muted">'+esc(x.condition)+'</span></span></div></td><td>'+esc(x.platform)+'</td><td><span class="tag">'+esc(x.status)+'</span></td><td>'+euro(x.cost*x.qty)+'</td><td>'+euro(x.ask)+'</td><td class="'+(margin===null?'muted':margin>=0?'positive':'negative')+'" title="'+(margin===null?'Margine non calcolato: inserisci costo e prezzo annuncio.':'Margine potenziale indicativo')+'">'+(margin===null?'—':euro(margin))+'</td><td><div class="actions"><button onclick="editItem(\''+x.id+'\')">Modifica</button><button onclick="removeItem(\''+x.id+'\')">Elimina</button></div></td></tr>'}).join('');$('empty').style.display=rows.length?'none':'block';const active=data.filter(x=>x.status!=='Venduto'&&x.status!=='Catalogo'&&Number(x.qty)>0);$('sCount').textContent=active.reduce((a,x)=>a+Number(x.qty),0);$('sCost').textContent=euro(active.reduce((a,x)=>a+x.cost*x.qty,0));$('sAsk').textContent=euro(active.reduce((a,x)=>a+x.ask*x.qty,0));$('sMargin').textContent=euro(active.reduce((a,x)=>a+(Number(x.cost)>0&&Number(x.ask)>0?(x.ask-x.cost)*x.qty:0),0));const sold=data.filter(x=>x.status==='Venduto'&&Number(x.qty)>0);$('soldCount').textContent=sold.reduce((a,x)=>a+Number(x.qty),0);$('revenue').textContent=euro(sold.reduce((a,x)=>a+x.ask*x.qty,0));$('soldCost').textContent=euro(sold.reduce((a,x)=>a+x.cost*x.qty,0));$('profit').textContent=euro(sold.reduce((a,x)=>a+(Number(x.cost)>0&&Number(x.ask)>0?(x.ask-x.cost)*x.qty:0),0))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('itemForm').onsubmit=e=>{e.preventDefault();const editingId=$('editId').value;const id=editingId||crypto.randomUUID();const obj={id,title:$('title').value.trim(),platform:$('platform').value,condition:$('condition').value,cost:+$('cost').value,ask:+$('ask').value,floor:+$('floor').value,market:$('market').value,status:$('status').value,qty:Math.max(1,+$('qty').value),notes:$('notes').value};if(!editingId){const key=normalizeGameMatch(obj.title)+'|'+normalizeGameMatch(obj.platform);const existing=data.find(x=>x.status!=='Catalogo'&&normalizeGameMatch(x.title)+'|'+normalizeGameMatch(x.platform)===key);if(existing){const oldQty=Math.max(0,Number(existing.qty)||0),addQty=obj.qty,total=oldQty+addQty;existing.cost=total?((Number(existing.cost)||0)*oldQty+obj.cost*addQty)/total:0;existing.qty=total;if(obj.status==='Disponibile')existing.status='Disponibile';if(obj.condition&&obj.condition!==existing.condition)existing.condition=[...new Set([...(String(existing.condition||'').split(' · ')),obj.condition])].join(' · ');if(obj.notes)existing.notes=(existing.notes?existing.notes+'\\n\\n':'')+'Dettagli nuova copia: '+obj.notes;if(!Number(existing.ask)&&obj.ask)existing.ask=obj.ask;if(!Number(existing.floor)&&obj.floor)existing.floor=obj.floor;showAppToast('Copia aggiunta alla scheda esistente',existing.title+' · quantità '+total);}else{data.push(obj);showAppToast('Nuovo gioco aggiunto',obj.title);}}else{const i=data.findIndex(x=>x.id===id);if(i<0)data.push(obj);else data[i]=obj;}save();$('itemForm').reset();$('editId').value='';$('formTitle').textContent='Aggiungi articolo';tab('inventory')};
+$('itemForm').onsubmit=async e=>{
+ e.preventDefault();
+ const editingId=$('editId').value,id=editingId||crypto.randomUUID();
+ const obj={id,title:$('title').value.trim(),platform:$('platform').value,condition:$('condition').value,cost:+$('cost').value,ask:+$('ask').value,floor:+$('floor').value,market:$('market').value,status:$('status').value,qty:Math.max(1,+$('qty').value),notes:$('notes').value};
+ let target=obj,shouldEnrich=false;
+ if(!editingId){
+  const key=normalizeGameMatch(obj.title)+'|'+normalizeGameMatch(obj.platform);
+  const existing=data.find(x=>x.status!=='Catalogo'&&normalizeGameMatch(x.title)+'|'+normalizeGameMatch(x.platform)===key);
+  if(existing){
+   const oldQty=Math.max(0,Number(existing.qty)||0),addQty=obj.qty,total=oldQty+addQty;
+   existing.cost=total?((Number(existing.cost)||0)*oldQty+obj.cost*addQty)/total:0;
+   existing.qty=total;
+   if(obj.status==='Disponibile')existing.status='Disponibile';
+   if(obj.condition&&obj.condition!==existing.condition)existing.condition=[...new Set([...(String(existing.condition||'').split(' · ')),obj.condition])].join(' · ');
+   if(obj.notes)existing.notes=(existing.notes?existing.notes+'\\n\\n':'')+'Dettagli nuova copia: '+obj.notes;
+   if(!Number(existing.ask)&&obj.ask)existing.ask=obj.ask;
+   if(!Number(existing.floor)&&obj.floor)existing.floor=obj.floor;
+   target=existing;shouldEnrich=!Number(existing.soldMedian);
+   showAppToast('Copia aggiunta alla scheda esistente',existing.title+' · quantità '+total);
+  }else{
+   data.push(obj);target=obj;shouldEnrich=true;
+   showAppToast('Nuovo gioco aggiunto',obj.title+' · avvio ricerca prezzi eBay');
+  }
+ }else{
+  const i=data.findIndex(x=>x.id===id);
+  if(i<0)data.push(obj);else data[i]=obj;
+  target=obj;shouldEnrich=!Number(obj.soldMedian);
+ }
+ save();
+ $('itemForm').reset();$('editId').value='';$('formTitle').textContent='Aggiungi articolo';tab('inventory');
+ if(shouldEnrich){
+  const status=$('catalogStatus');if(status)status.textContent='Ricerca automatica eBay per '+target.title+'…';
+  try{
+   await enrichScannedGame(target);
+   save();renderPrices();
+   if(target.soldMedian)showAppToast('Prezzo eBay aggiornato',target.title+' · mediana '+euro(target.soldMedian));
+   else showAppToast('Prezzo non verificato',target.title+' · '+(target.priceLookupNote||'Nessuna vendita comparabile trovata.'));
+  }catch(error){target.priceLookupNote='Ricerca prezzi non riuscita: '+error.message;persistCatalog();render();showAppToast('Ricerca prezzi non riuscita',target.title);}
+ }
+};
 window.editItem=id=>{const x=data.find(a=>a.id===id);if(!x)return;$('editId').value=x.id;for(const k of ['title','platform','condition','cost','ask','floor','market','status','qty','notes'])$(k).value=x[k]??'';$('formTitle').textContent='Modifica articolo';tab('add')};
 window.removeItem=id=>{if(confirm('Eliminare questo articolo?')){data=data.filter(x=>x.id!==id);save()}};
 $('cancel').onclick=()=>{ $('itemForm').reset();$('editId').value='';tab('inventory')};$('search').oninput=render;
@@ -1102,7 +1141,7 @@ function buildListingCopy(g){
  return g.listingDescription||[g.title+" – "+g.platform,facts,"Condizione: "+(g.condition||"da verificare")+".",details,"Fotografie reali dell’articolo. Verificare immagini e completezza della confezione prima dell’acquisto."].filter(Boolean).join("\n\n");
 }
 async function enrichScannedGame(g){
- if(!g||g.scannerEnrichmentAttempted||(g.priceRetryAfter&&Date.now()<Number(g.priceRetryAfter)))return;
+ if(!g||(g.scannerEnrichmentAttempted&&!g.priceRetryAfter)||(g.priceRetryAfter&&Date.now()<Number(g.priceRetryAfter)))return;
  g.scannerEnrichmentAttempted=true;
  try{
   if(LB_PLATFORM_SLUGS[g.platform]){
@@ -1235,10 +1274,10 @@ initCatalog();
   if(!groups.has(canonical))groups.set(canonical,[]);
   groups.get(canonical).push(g);
  }
- const pending=[...groups.values()].filter(group=>group.some(g=>!g.soldMedian&&!g.scannerEnrichmentAttempted&&(!g.priceRetryAfter||Date.now()>=Number(g.priceRetryAfter))));
+ const pending=[...groups.values()].filter(group=>group.some(g=>!g.soldMedian&&(!g.scannerEnrichmentAttempted||(g.priceRetryAfter&&Date.now()>=Number(g.priceRetryAfter)))&&(!g.priceRetryAfter||Date.now()>=Number(g.priceRetryAfter))));
  let done=0,paused=false;
  for(const group of pending){
-  const primary=group.find(g=>!g.soldMedian&&!g.scannerEnrichmentAttempted&&(!g.priceRetryAfter||Date.now()>=Number(g.priceRetryAfter)))||group[0];
+  const primary=group.find(g=>!g.soldMedian&&(!g.scannerEnrichmentAttempted||(g.priceRetryAfter&&Date.now()>=Number(g.priceRetryAfter)))&&(!g.priceRetryAfter||Date.now()>=Number(g.priceRetryAfter)))||group[0];
   await enrichScannedGame(primary);
   const fields=["soldMedian","soldP25","soldP75","soldCount","activeMedian","activeCount","marketPotential","floor","ask","priceLoose","priceCase","priceCIB","priceNew","priceSource","priceCheckedAt","priceConfidence","priceLookupNote","priceRetryAfter","scannerEnrichmentAttempted"];
   for(const copy of group.slice(1)){for(const field of fields){if(primary[field]!==undefined)copy[field]=primary[field];}}
