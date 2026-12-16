@@ -9,8 +9,9 @@ Usa Google Gemini Developer API, modello `gemini-2.5-flash`. Il modello supporta
 1. Creare un Worker chiamato `game-retro-market`.
 2. Incollare il contenuto di `src/index.js` nell'editor del Worker e fare Deploy.
 3. In **Settings → Variables and Secrets**, aggiungere un secret chiamato `GEMINI_API_KEY` con la chiave generata in Google AI Studio.
-4. Salvare e fare redeploy se richiesto.
-5. Copiare l'URL pubblico `https://game-retro-market.<account>.workers.dev` nel campo "Indirizzo server AI" della scheda Scanner dell'app.
+4. Aggiungere anche il secret `COMPSAPI_KEY` con la chiave CompsAPI per i prezzi eBay (il piano gratuito documentato comprende 100 richieste mensili).
+5. Salvare e fare redeploy.
+6. Copiare l'URL pubblico `https://game-retro-market.<account>.workers.dev` nel campo "Indirizzo server AI" della scheda Scanner dell'app.
 
 Non inserire mai la chiave API nel codice del sito, in GitHub o nel campo endpoint dell'app.
 
