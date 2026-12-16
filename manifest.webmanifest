@@ -1,6 +1,6 @@
 {
-  "name": "Retro Game Market",
-  "short_name": "Retro Market",
+  "name": "Game Game Retro",
+  "short_name": "Game Retro",
   "description": "Gestione inventario, acquisti, vendite e margini di videogiochi retrò.",
   "start_url": "./",
   "scope": "./",
