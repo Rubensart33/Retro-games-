@@ -1,6 +1,6 @@
-# Retro Game Market
+# Game Retro Market
 
-Gestionale web per inventario, acquisti, vendite e margini di videogiochi retrò.
+Game Retro Market — gestionale web per inventario, acquisti, vendite e margini di videogiochi retrò.
 
 ## Pubblicazione con GitHub Pages
 1. Apri Settings del repository.
