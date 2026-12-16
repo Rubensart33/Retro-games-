@@ -1236,7 +1236,7 @@ initCatalog();
   groups.get(canonical).push(g);
  }
  const pending=[...groups.values()].filter(group=>group.some(g=>!g.soldMedian&&!g.scannerEnrichmentAttempted&&(!g.priceRetryAfter||Date.now()>=Number(g.priceRetryAfter))));
- let done=0;
+ let done=0,paused=false;
  for(const group of pending){
   const primary=group.find(g=>!g.soldMedian&&!g.scannerEnrichmentAttempted&&(!g.priceRetryAfter||Date.now()>=Number(g.priceRetryAfter)))||group[0];
   await enrichScannedGame(primary);
@@ -1246,12 +1246,13 @@ initCatalog();
   const status=$('catalogStatus');
   if(status)status.textContent='Verifica eBay.it: '+done+'/'+pending.length+' titoli unici controllati…';
   renderPrices();
+  if(primary.priceRetryAfter&&Date.now()<Number(primary.priceRetryAfter)){paused=true;break;}
   if(done<pending.length)await new Promise(resolve=>setTimeout(resolve,2500));
  }
  persistCatalog();renderPrices();render();
  if(pending.length){
   const status=$('catalogStatus');
-  if(status)status.textContent='Verifica eBay terminata: '+done+' titoli unici elaborati. I prezzi mancanti restano segnalati, senza stime inventate.';
+  if(status)status.textContent=paused?'Verifica eBay sospesa dopo un errore/limite del servizio: '+done+' titoli controllati. Nessun altro tentativo automatico finché non viene ripristinato il collegamento.':'Verifica eBay terminata: '+done+' titoli unici elaborati. I prezzi mancanti restano segnalati, senza stime inventate.';
  }
 })();;
 const scannerAddedId=new URLSearchParams(location.search).get('scannerAdded');
