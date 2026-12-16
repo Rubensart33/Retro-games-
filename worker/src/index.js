@@ -49,10 +49,8 @@ export default {
         }
       });
     }
-    if (request.method === "GET") return json({ ok: true, service: "Retro Game Market AI", configured: Boolean(env.GEMINI_API_KEY || env.AI), geminiConfigured: Boolean(env.GEMINI_API_KEY), cloudflareAiConfigured: Boolean(env.AI), model: GEMINI_MODELS[0], fallbackModels: [...GEMINI_MODELS, CLOUDFLARE_VISION_MODEL], platforms: "multi-platform" });
+    if (request.method === "GET") return json({ ok: true, service: "Retro Game Market AI", configured: Boolean(env.GEMINI_API_KEY || env.AI), geminiConfigured: Boolean(env.GEMINI_API_KEY), cloudflareAiConfigured: Boolean(env.AI), compsApiConfigured: Boolean(env.COMPSAPI_KEY), model: GEMINI_MODELS[0], fallbackModels: [...GEMINI_MODELS, CLOUDFLARE_VISION_MODEL], platforms: "multi-platform" });
     if (request.method !== "POST") return json({ error: "Metodo non supportato. Usa GET per lo stato o POST per analizzare una foto." }, 405);
-    if (!env.GEMINI_API_KEY && !env.AI) return json({ ok: false, code: "NO_AI_PROVIDER", error: "Nessun provider AI configurato. Configura Gemini oppure il binding Workers AI." }, 503);
-
     let body;
     try { body = await request.json(); }
     catch { return json({ error: "Richiesta non valida." }, 400); }
@@ -236,6 +234,8 @@ export default {
       const askSuggested=Math.round((mid*.95)*100)/100;
       return json({ok:true,found:true,title,query,currency:"EUR",soldCount:rows.length,soldMedian:Math.round(mid*100)/100,soldP25:q1===null?null:Math.round(q1*100)/100,soldP75:q3===null?null:Math.round(q3*100)/100,activeCount:asks.length,activeMedian:median(asks),marketValue:Math.round(mid*100)/100,askSuggested,confidence,source:"CompsAPI · vendite concluse eBay.it, ultimi 365 giorni",checkedAt:new Date().toISOString(),note:"Prezzo basato sulle vendite concluse; annunci attivi mostrati separatamente. Condizione fisica da verificare."});
     }
+
+    if (!env.GEMINI_API_KEY && !env.AI) return json({ ok: false, code: "NO_AI_PROVIDER", error: "Nessun provider AI configurato. Configura Gemini oppure il binding Workers AI." }, 503);
 
     const imageData = body && body.imageData;
     if (typeof imageData !== "string" || imageData.length > MAX_IMAGE_CHARS) {
