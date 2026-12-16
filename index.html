@@ -463,62 +463,32 @@ const PRICE_DATABASE_BY_ID={
 };
 const restoredSeed=INITIAL_CATALOG.map(seed=>{const old=existingById.get(seed.id);if(!old)return {...seed};const merged={...seed,...old,title:seed.title,platform:seed.platform,cost:seed.cost,notes:seed.notes||old.notes};if(/^rgm01(?:1[7-9]|2[0-9]|3[0-5])$/.test(seed.id)){merged.qty=Number(seed.qty)||1;merged.status='Disponibile';merged.cost=Number(seed.cost)||0;merged.condition=seed.condition||'Da verificare';merged.acquisitionLot=seed.acquisitionLot||'Lotto fotografato il 16/12/2026 · inserito in inventario';}if(seed.id==='rgm0136'||seed.id==='rgm0137'){merged.condition='Completo';merged.cost=7;merged.ask=9.9;merged.floor=8.49;merged.marketPotential=9.99;merged.priceCIB=9.99;merged.priceConfidence='Bassa';merged.priceCheckedAt='2026-12-16';merged.priceSource="Riferimento eBay.it: copia PAL completa venduta a €9,99 (ricerca 16/12/2026); prezzo richiesto consigliato €9,90. Campione limitato: verificare edizione standard/Platinum, condizioni e funzionamento. PriceCharting mostra vendite CIB PAL/standard variabili; stima prudenziale, non media.";merged.market='Valutazione eBay · stima prudenziale';merged.notes='Acquistato il 16/12/2026 · costo €7,00. Completo di disco e manuale, come confermato dall’utente.';}if(PRICE_DATABASE_BY_ID[seed.id])Object.assign(merged,PRICE_DATABASE_BY_ID[seed.id]);if(Number(seed.qty)===0||seed.status==='Catalogo'||(Array.isArray(old.aliasIds)&&old.aliasIds.length>1))merged.qty=Number(seed.qty)||0;['priceLoose','priceCIB','priceNew','priceSource','priceCheckedAt','marketPotential','priceConfidence'].forEach(k=>{if(seed[k]!==undefined&&(old[k]===undefined||old[k]===''||old[k]===null))merged[k]=seed[k];});if(seed.ask>0&&(!Number(old.ask)||old.ask===0))merged.ask=seed.ask;if(seed.floor>0&&(!Number(old.floor)||old.floor===0))merged.floor=seed.floor;if(seed.market&&(!old.market||old.market==='Non pubblicato'))merged.market=seed.market;if(seed.status==='Da identificare')merged.status='Da identificare';return merged;});
 
+function normalizeGameMatch(value){
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+}
 function mergeDuplicateCatalogEntries(items){
- // Le tre copie fisiche di Black sono un unico articolo con quantità 3.
- const blackIds=['rgm0031','rgm0100','rgm0136','rgm0137'];
- const blackRows=items.filter(x=>x&&blackIds.includes(x.id)&&x.platform==='PlayStation 2');
- const blackPrimary=blackRows.find(x=>x.id==='rgm0031')||blackRows[0];
  const removed=new Set();
- if(blackPrimary){
-  const copies=3;
-  const knownCosts=[Number(blackRows.find(x=>x.id==='rgm0031')?.cost)||0,7,7].filter(v=>v>0);
-  blackPrimary.title='Black';
-  blackPrimary.qty=copies;
-  blackPrimary.status='Disponibile';
-  blackPrimary.cost=knownCosts.reduce((a,b)=>a+b,0)/copies;
-  blackPrimary.aliasIds=[...new Set(blackIds)];
-  blackPrimary.condition='Da verificare · 1 copia precedente, 2 complete';
-  blackPrimary.notes='Inventario consolidato: 3 copie fisiche di Black. Una copia dal lotto PS2 Slim (costo allocato €3,15; completezza da verificare) e due copie acquistate il 16/12/2026 a €7,00 ciascuna, complete di disco e manuale. Costo medio unitario circa €5,72.';
-  blackPrimary.ask=9.9;
-  blackPrimary.floor=8.49;
-  blackPrimary.marketPotential=9.99;
-  blackPrimary.priceCIB=9.99;
-  blackPrimary.priceConfidence='Bassa';
-  blackPrimary.priceCheckedAt='2026-12-16';
-  blackPrimary.priceSource="Riferimento eBay.it: copia PAL completa venduta a €9,99 (ricerca 16/12/2026); prezzo richiesto consigliato €9,90. Campione limitato.";
-  blackPrimary.market='Valutazione eBay · stima prudenziale';
-  for(const row of blackRows)if(row.id!==blackPrimary.id)removed.add(row.id);
- }
- // Riconcilia le altre coppie fisiche confermate nel controllo inventario.
- const pairs=[['rgm0011','rgm0024','WRC II Extreme'],['rgm0077','rgm0088','Kung Fu Panda'],['rgm0081','rgm0091','Peter Jackson’s King Kong']];
- const byId=new Map(items.filter(Boolean).map(x=>[x.id,x]));
-
- // Riconcilia esclusivamente le coppie fisiche confermate nel controllo inventario.
- const pairs=[['rgm0011','rgm0024','WRC II Extreme'],['rgm0031','rgm0100','Black'],['rgm0077','rgm0088','Kung Fu Panda'],['rgm0081','rgm0091','Peter Jackson’s King Kong']];
- const byId=new Map(items.filter(Boolean).map(x=>[x.id,x]));
- const removed=new Set();
- for(const [primaryId,copyId,title] of pairs){
-  const a=byId.get(primaryId),b=byId.get(copyId);
-  if(!a||!b||a.platform!=='PlayStation 2'||b.platform!=='PlayStation 2')continue;
-  const qa=Math.max(0,Number(a.qty)||0),qb=Math.max(0,Number(b.qty)||0);
-  if(qa+qb===0||a.status==='Catalogo'||b.status==='Catalogo')continue;
-  const total=qa+qb;
-  a.title=title;a.qty=total;
-  a.cost=total?((Number(a.cost)||0)*qa+(Number(b.cost)||0)*qb)/total:0;
-  a.aliasIds=[...new Set([...(a.aliasIds||[a.id]),...(b.aliasIds||[b.id])])];
-  if(b.notes&&b.notes!==a.notes&&!String(a.notes||'').includes(b.notes))a.notes=(a.notes?a.notes+'\\n\\n':'')+'Dettagli seconda copia: '+b.notes;
-  for(const [k,v] of Object.entries(b))if((a[k]===undefined||a[k]===''||a[k]===null||a[k]===0)&&v!==undefined&&v!==''&&v!==null)a[k]=v;
-  removed.add(copyId);
- }
- // Una sola copia fisica di Watch Dogs PS4: elimina le righe duplicate e conserva i dati utili.
- const watchDogs=items.filter(x=>x&&!removed.has(x.id)&&x.platform==='PlayStation 4'&&String(x.title||'').trim().toLowerCase()==='watch dogs');
- if(watchDogs.length){
-  const primary=watchDogs[0];
-  for(const duplicate of watchDogs.slice(1)){
-   for(const [k,v] of Object.entries(duplicate))if((primary[k]===undefined||primary[k]===''||primary[k]===null||primary[k]===0)&&v!==undefined&&v!==''&&v!==null)primary[k]=v;
-   removed.add(duplicate.id);
+ const byKey=new Map();
+ for(const item of items.filter(Boolean)){
+  const key=normalizeGameMatch(item.title)+'|'+normalizeGameMatch(item.platform);
+  if(!normalizeGameMatch(item.title)||!normalizeGameMatch(item.platform))continue;
+  const primary=byKey.get(key);
+  if(!primary){byKey.set(key,item);continue;}
+  if(primary.status==='Catalogo'&&item.status!=='Catalogo'){byKey.set(key,item);removed.add(primary.id);continue;}
+  if(item.status==='Catalogo'&&primary.status!=='Catalogo'){removed.add(item.id);continue;}
+  const q1=Math.max(0,Number(primary.qty)||0),q2=Math.max(0,Number(item.qty)||0),total=q1+q2;
+  if(total>0)primary.cost=((Number(primary.cost)||0)*q1+(Number(item.cost)||0)*q2)/total;
+  primary.qty=total;
+  if(primary.status!=='Venduto'&&item.status==='Disponibile')primary.status='Disponibile';
+  primary.aliasIds=[...new Set([...(primary.aliasIds||[primary.id]),...(item.aliasIds||[item.id])])];
+  if(item.cover&&!primary.cover)primary.cover=item.cover;
+  if(item.notes&&item.notes!==primary.notes&&!String(primary.notes||'').includes(item.notes))primary.notes=(primary.notes?primary.notes+'\n\n':'')+'Dettagli altra copia: '+item.notes;
+  if(item.condition&&item.condition!==primary.condition){
+   const conditions=[...new Set([...(String(primary.condition||'').split(' · ')),item.condition])];
+   primary.condition=conditions.join(' · ');
   }
-  primary.title='Watch Dogs';primary.qty=1;primary.status='Disponibile';
+  for(const [k,v] of Object.entries(item))if((primary[k]===undefined||primary[k]===''||primary[k]===null||primary[k]===0)&&v!==undefined&&v!==''&&v!==null)primary[k]=v;
+  removed.add(item.id);
  }
  return items.filter(x=>x&&!removed.has(x.id)).map(x=>({...x,qty:Math.max(0,Number(x.qty)||0)}));
 }
@@ -549,7 +519,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset
 function openScanner(){window.location.href='./scanner/'}function closeScanner(){$('scannerModal').classList.add('hidden');document.body.classList.remove('scanner-modal-open')}document.addEventListener('click',event=>{if(event.target.closest('#scannerQuickAccess'))openScanner();if(event.target.closest('#scannerClose')||event.target.id==='scannerModal')closeScanner()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('scannerModal').classList.contains('hidden'))closeScanner()});
 function render(){if($('catalogGrid'))renderCatalog();const q=$('search').value.toLowerCase();const rows=data.filter(x=>(x.title+' '+x.platform).toLowerCase().includes(q));$('items').innerHTML=rows.map(x=>{const hasKnownMargin=Number(x.cost)>0&&Number(x.ask)>0&&Number(x.qty)>0;const margin=hasKnownMargin?(Number(x.ask)-Number(x.cost))*Number(x.qty):null;return '<tr><td><div class="coverline">'+(x.cover?'<img class="coverthumb" loading="lazy" src="'+esc(x.cover)+'" alt="">':'')+'<span><b>'+esc(x.title)+'</b><br><span class="muted">'+esc(x.condition)+'</span></span></div></td><td>'+esc(x.platform)+'</td><td><span class="tag">'+esc(x.status)+'</span></td><td>'+euro(x.cost*x.qty)+'</td><td>'+euro(x.ask)+'</td><td class="'+(margin===null?'muted':margin>=0?'positive':'negative')+'" title="'+(margin===null?'Margine non calcolato: inserisci costo e prezzo annuncio.':'Margine potenziale indicativo')+'">'+(margin===null?'—':euro(margin))+'</td><td><div class="actions"><button onclick="editItem(\''+x.id+'\')">Modifica</button><button onclick="removeItem(\''+x.id+'\')">Elimina</button></div></td></tr>'}).join('');$('empty').style.display=rows.length?'none':'block';const active=data.filter(x=>x.status!=='Venduto'&&x.status!=='Catalogo'&&Number(x.qty)>0);$('sCount').textContent=active.reduce((a,x)=>a+Number(x.qty),0);$('sCost').textContent=euro(active.reduce((a,x)=>a+x.cost*x.qty,0));$('sAsk').textContent=euro(active.reduce((a,x)=>a+x.ask*x.qty,0));$('sMargin').textContent=euro(active.reduce((a,x)=>a+(Number(x.cost)>0&&Number(x.ask)>0?(x.ask-x.cost)*x.qty:0),0));const sold=data.filter(x=>x.status==='Venduto'&&Number(x.qty)>0);$('soldCount').textContent=sold.reduce((a,x)=>a+Number(x.qty),0);$('revenue').textContent=euro(sold.reduce((a,x)=>a+x.ask*x.qty,0));$('soldCost').textContent=euro(sold.reduce((a,x)=>a+x.cost*x.qty,0));$('profit').textContent=euro(sold.reduce((a,x)=>a+(Number(x.cost)>0&&Number(x.ask)>0?(x.ask-x.cost)*x.qty:0),0))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('itemForm').onsubmit=e=>{e.preventDefault();const id=$('editId').value||crypto.randomUUID();const obj={id,title:$('title').value.trim(),platform:$('platform').value,condition:$('condition').value,cost:+$('cost').value,ask:+$('ask').value,floor:+$('floor').value,market:$('market').value,status:$('status').value,qty:Math.max(1,+$('qty').value),notes:$('notes').value};const i=data.findIndex(x=>x.id===id);if(i<0)data.push(obj);else data[i]=obj;save();$('itemForm').reset();$('editId').value='';$('formTitle').textContent='Aggiungi articolo';tab('inventory')};
+$('itemForm').onsubmit=e=>{e.preventDefault();const editingId=$('editId').value;const id=editingId||crypto.randomUUID();const obj={id,title:$('title').value.trim(),platform:$('platform').value,condition:$('condition').value,cost:+$('cost').value,ask:+$('ask').value,floor:+$('floor').value,market:$('market').value,status:$('status').value,qty:Math.max(1,+$('qty').value),notes:$('notes').value};if(!editingId){const key=normalizeGameMatch(obj.title)+'|'+normalizeGameMatch(obj.platform);const existing=data.find(x=>x.status!=='Catalogo'&&normalizeGameMatch(x.title)+'|'+normalizeGameMatch(x.platform)===key);if(existing){const oldQty=Math.max(0,Number(existing.qty)||0),addQty=obj.qty,total=oldQty+addQty;existing.cost=total?((Number(existing.cost)||0)*oldQty+obj.cost*addQty)/total:0;existing.qty=total;if(obj.status==='Disponibile')existing.status='Disponibile';if(obj.condition&&obj.condition!==existing.condition)existing.condition=[...new Set([...(String(existing.condition||'').split(' · ')),obj.condition])].join(' · ');if(obj.notes)existing.notes=(existing.notes?existing.notes+'\\n\\n':'')+'Dettagli nuova copia: '+obj.notes;if(!Number(existing.ask)&&obj.ask)existing.ask=obj.ask;if(!Number(existing.floor)&&obj.floor)existing.floor=obj.floor;showAppToast('Copia aggiunta alla scheda esistente',existing.title+' · quantità '+total);}else{data.push(obj);showAppToast('Nuovo gioco aggiunto',obj.title);}}else{const i=data.findIndex(x=>x.id===id);if(i<0)data.push(obj);else data[i]=obj;}save();$('itemForm').reset();$('editId').value='';$('formTitle').textContent='Aggiungi articolo';tab('inventory')};
 window.editItem=id=>{const x=data.find(a=>a.id===id);if(!x)return;$('editId').value=x.id;for(const k of ['title','platform','condition','cost','ask','floor','market','status','qty','notes'])$(k).value=x[k]??'';$('formTitle').textContent='Modifica articolo';tab('add')};
 window.removeItem=id=>{if(confirm('Eliminare questo articolo?')){data=data.filter(x=>x.id!==id);save()}};
 $('cancel').onclick=()=>{ $('itemForm').reset();$('editId').value='';tab('inventory')};$('search').oninput=render;
