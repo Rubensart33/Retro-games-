@@ -32,7 +32,11 @@
 <p class="footer">Il riconoscimento AI è un aiuto: controlla sempre titolo, edizione, regione e condizioni. Le quotazioni vengono mostrate solo quando sono disponibili riferimenti verificabili. Il catalogo esistente non viene sostituito.</p>
 </main><script>
 const $=id=>document.getElementById(id), KEY='rgm_items_v1', ENDPOINT_KEY='rgm_ai_scanner_endpoint_v1';
-$('endpoint').value=localStorage.getItem(ENDPOINT_KEY)||'https://game-retro-market.rubini-marco96.workers.dev';
+const DEFAULT_ENDPOINT='https://game-retro-market.rubini-marco96.workers.dev';
+let savedEndpoint=localStorage.getItem(ENDPOINT_KEY)||'';
+if(savedEndpoint.includes('retro-game-market-ai.rubini-marco96.workers.dev')) savedEndpoint=DEFAULT_ENDPOINT;
+$('endpoint').value=savedEndpoint||DEFAULT_ENDPOINT;
+localStorage.setItem(ENDPOINT_KEY,$('endpoint').value);
 $('endpoint').addEventListener('change',()=>localStorage.setItem(ENDPOINT_KEY,$('endpoint').value.trim().replace(/\/$/,'')));
 async function checkServer(){const endpoint=$('endpoint').value.trim().replace(/\/$/,'');if(!endpoint){$('status').textContent='Inserisci l’indirizzo del Worker.';return;}$('status').textContent='Controllo collegamento con Cloudflare…';try{const response=await fetch(endpoint,{method:'GET',headers:{'accept':'application/json'}});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Risposta server non valida.');if(!data.configured){$('status').textContent='Cloudflare raggiungibile, ma manca GEMINI_API_KEY. Aggiungi il secret su Cloudflare e premi Deploy.';return;}$('status').textContent='Server AI collegato e configurato. Modello: '+(data.model||'Gemini')+'. Puoi analizzare una foto.';}catch(err){$('status').textContent='Collegamento non riuscito: '+err.message;}}
 $('checkServer').onclick=checkServer;
@@ -88,14 +92,28 @@ function suggestedSalePrice(){
 $('condition').addEventListener('change',suggestedSalePrice);
 $('purchaseCost').addEventListener('input',suggestedSalePrice);
 
-function handleSelectedPhoto(e){
+async function handleSelectedPhoto(e){
  const f=e.target.files?.[0];if(!f)return;
  if(!f.type.startsWith('image/')){$('status').textContent='Il file selezionato non è un’immagine.';e.target.value='';return;}
- if(f.size>7*1024*1024){$('status').textContent='Immagine troppo grande: massimo 7 MB. Scegline una più leggera.';e.target.value='';return;}
- const reader=new FileReader();
- reader.onload=()=>{imageData=reader.result;$('preview').src=imageData;$('preview').classList.remove('hidden');$('analyze').disabled=false;$('resultBox').classList.add('hidden');$('status').textContent='Foto acquisita. Ora puoi avviare il riconoscimento.';};
- reader.onerror=()=>$('status').textContent='Non riesco a leggere la foto. Riprova.';
- reader.readAsDataURL(f);
+ if(f.size>25*1024*1024){$('status').textContent='Immagine troppo grande (oltre 25 MB). Scegli una foto più leggera.';e.target.value='';return;}
+ $('analyze').disabled=true;$('status').textContent='Ottimizzazione della foto per il riconoscimento…';
+ let objectUrl='';
+ try{
+  objectUrl=URL.createObjectURL(f);
+  const img=await new Promise((resolve,reject)=>{const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('Il telefono non riesce a decodificare questa immagine. Prova a salvarla come JPEG.'));el.src=objectUrl;});
+  const maxSide=1800,scale=Math.min(1,maxSide/img.naturalWidth,maxSide/img.naturalHeight);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)throw new Error('Impossibile preparare la foto su questo dispositivo.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
+  if(!blob)throw new Error('Conversione della foto in JPEG non riuscita.');
+  imageData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Lettura della foto convertita non riuscita.'));reader.readAsDataURL(blob);});
+  $('preview').src=imageData;$('preview').classList.remove('hidden');$('analyze').disabled=false;$('resultBox').classList.add('hidden');
+  $('status').textContent='Foto pronta ('+Math.round(blob.size/1024)+' KB, JPEG). Ora puoi avviare il riconoscimento.';
+ }catch(err){imageData='';$('preview').classList.add('hidden');$('analyze').disabled=true;$('status').textContent='Preparazione foto non riuscita: '+err.message;}
+ finally{if(objectUrl)URL.revokeObjectURL(objectUrl);e.target.value='';}
 }
 $('photoCamera').addEventListener('change',handleSelectedPhoto);
 $('photoGallery').addEventListener('change',handleSelectedPhoto);
